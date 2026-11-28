@@ -112,3 +112,54 @@ textarea {
     line-height: 22px;
   }
 }
+
+input[type='checkbox'] {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-content: center;
+  border: 1.5px solid var(--color-border-stronger);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+
+input[type='checkbox']::after {
+  content: '';
+  width: 10px;
+  height: 5px;
+  border: 2px solid var(--color-text-primary);
+  border-top: 0;
+  border-right: 0;
+  transform: translateY(-1px) rotate(-45deg);
+  opacity: 0;
+}
+
+input[type='checkbox']:hover {
+  border-color: var(--color-text-secondary);
+}
+
+input[type='checkbox']:checked {
+  border-color: var(--color-accent-primary);
+  background: var(--color-accent-primary);
+}
+
+input[type='checkbox']:checked::after {
+  opacity: 1;
+}
+
+input[type='checkbox']:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+input[type='checkbox']:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

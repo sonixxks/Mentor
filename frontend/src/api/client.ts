@@ -141,6 +141,10 @@ async function parseResponse<T>(response: Response): Promise<T> {
   return responseBody as T
 }
 
+function goToLogin() {
+  if (window.location.pathname !== '/login') window.location.assign('/login')
+}
+
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`
   const url = `${API_BASE_URL}${normalizedPath}`
@@ -159,9 +163,11 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
 
       if (response.status === 401) {
         clearSession()
+        goToLogin()
       }
     } else {
       clearSession()
+      goToLogin()
     }
   }
 
