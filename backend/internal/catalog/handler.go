@@ -9,6 +9,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/sonixxks/Mentor/backend/internal/transport/rest/httpx"
 	"github.com/sonixxks/Mentor/backend/internal/transport/rest/middleware"
+	"github.com/sonixxks/Mentor/backend/internal/user"
 )
 
 type CatalogService interface {
@@ -16,6 +17,7 @@ type CatalogService interface {
 	GetMentor(ctx context.Context, viewer *Viewer, id uuid.UUID) (MentorDetail, error)
 	ListReviews(ctx context.Context, mentorID uuid.UUID, limit, offset int) ([]Review, int, error)
 	ListSkills(ctx context.Context, q SkillQuery) ([]string, error)
+	Candidates(ctx context.Context, studentProfileID uuid.UUID) ([]MentorSummary, error)
 }
 
 type Handler struct {
@@ -33,6 +35,27 @@ func (h *Handler) Register(mux *http.ServeMux) {
 	mux.Handle("GET /mentors/{id}", h.auth.Optional(h.getMentor))
 	mux.HandleFunc("GET /mentors/{id}/reviews", h.listReviews)
 	mux.HandleFunc("GET /skills", h.listSkills)
+
+	// Ручной подбор куратора (живёт здесь, потому что отдаёт карточки каталога).
+	mux.Handle("GET /curator/profiles/{id}/candidates", h.auth.Require(h.candidates, user.Curator))
+}
+
+func (h *Handler) candidates(w http.ResponseWriter, r *http.Request) {
+	id, err := httpx.PathUUID(r, "id")
+	if err != nil {
+		httpx.SendError(w, http.StatusNotFound, httpx.ErrorResponse{ErrorCode: httpx.ErrNotFound, Message: ErrStudentNotFound.Error()})
+		return
+	}
+	list, err := h.svc.Candidates(r.Context(), id)
+	if err != nil {
+		h.sendError(w, err)
+		return
+	}
+	items := make([]mentorSummaryJSON, len(list))
+	for i, m := range list {
+		items[i] = toSummaryJSON(m)
+	}
+	httpx.SendJSON(w, http.StatusOK, items)
 }
 
 func (h *Handler) listMentors(w http.ResponseWriter, r *http.Request) {
@@ -143,7 +166,7 @@ func (h *Handler) listSkills(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) sendError(w http.ResponseWriter, err error) {
 	switch {
-	case errors.Is(err, ErrMentorNotFound):
+	case errors.Is(err, ErrMentorNotFound), errors.Is(err, ErrStudentNotFound):
 		httpx.SendError(w, http.StatusNotFound, httpx.ErrorResponse{ErrorCode: httpx.ErrNotFound, Message: err.Error()})
 	default:
 		h.log.Error("catalog handler", "error", err)

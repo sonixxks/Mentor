@@ -13,7 +13,8 @@ import (
 )
 
 var (
-	ErrMentorNotFound = errors.New("наставник не найден")
+	ErrMentorNotFound  = errors.New("наставник не найден")
+	ErrStudentNotFound = errors.New("профиль ученика не найден")
 )
 
 type Sort string
@@ -55,6 +56,8 @@ type MatchInfo = matching.Info
 // Возвращает ok = false, если анкета ученика не заполнена.
 type Matcher interface {
 	Match(ctx context.Context, studentID uuid.UUID, mentorIDs []uuid.UUID) (map[uuid.UUID]MatchInfo, bool, error)
+	// MatchAny считает совместимость и для незаполненной анкеты (ручной подбор куратора).
+	MatchAny(ctx context.Context, studentID uuid.UUID, mentorIDs []uuid.UUID) (map[uuid.UUID]MatchInfo, error)
 }
 
 // MentorSummary — карточка в списке каталога.

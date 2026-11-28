@@ -14,6 +14,7 @@ type Repository interface {
 	GetMentor(ctx context.Context, id uuid.UUID, viewerID *uuid.UUID) (MentorDetail, error)
 	ListReviews(ctx context.Context, mentorID uuid.UUID, limit, offset int) ([]Review, int, error)
 	ListSkills(ctx context.Context, q SkillQuery) ([]string, error)
+	StudentByProfile(ctx context.Context, profileID uuid.UUID) (uuid.UUID, error)
 }
 
 // Viewer — авторизованный пользователь; nil для анонимного запроса.
@@ -157,6 +158,43 @@ func (s *Service) ListReviews(ctx context.Context, mentorID uuid.UUID, limit, of
 
 func (s *Service) ListSkills(ctx context.Context, q SkillQuery) ([]string, error) {
 	return s.repo.ListSkills(ctx, q)
+}
+
+// MaxCandidates — сколько наставников куратор видит при ручном подборе.
+const MaxCandidates = 5
+
+// Candidates — до 5 наставников для ручного подбора куратором: только верифицированные
+// опубликованные со свободными местами, по убыванию совместимости с учеником.
+func (s *Service) Candidates(ctx context.Context, studentProfileID uuid.UUID) ([]MentorSummary, error) {
+	studentID, err := s.repo.StudentByProfile(ctx, studentProfileID)
+	if err != nil {
+		return nil, err
+	}
+
+	mentors, _, err := s.repo.ListMentors(ctx, Filter{HasFreeSlots: true, Sort: SortRating})
+	if err != nil {
+		return nil, err
+	}
+	if len(mentors) == 0 || s.matcher == nil {
+		return paginate(mentors, MaxCandidates, 0), nil
+	}
+
+	ids := make([]uuid.UUID, len(mentors))
+	for i, m := range mentors {
+		ids[i] = m.ID
+	}
+	matches, err := s.matcher.MatchAny(ctx, studentID, ids)
+	if err != nil {
+		return nil, fmt.Errorf("match candidates: %w", err)
+	}
+	for i := range mentors {
+		if m, ok := matches[mentors[i].ID]; ok {
+			mentors[i].Match = &m
+		}
+	}
+	// Стабильно: при равной совместимости выше тот, у кого выше рейтинг.
+	sort.SliceStable(mentors, func(i, j int) bool { return matchPercent(mentors[i]) > matchPercent(mentors[j]) })
+	return paginate(mentors, MaxCandidates, 0), nil
 }
 
 func matchPercent(m MentorSummary) int {
