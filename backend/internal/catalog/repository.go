@@ -261,6 +261,21 @@ func (r *PostgresRepository) ListReviews(ctx context.Context, mentorID uuid.UUID
 	return list, total, nil
 }
 
+// StudentByProfile — пользователь-ученик по id его профиля.
+func (r *PostgresRepository) StudentByProfile(ctx context.Context, profileID uuid.UUID) (uuid.UUID, error) {
+	var userID uuid.UUID
+	err := r.pool.QueryRow(ctx, `
+		SELECT p.user_id FROM profiles p JOIN users u ON u.id = p.user_id
+		WHERE p.id = $1 AND u.role = 'student'`, profileID).Scan(&userID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return uuid.Nil, ErrStudentNotFound
+	}
+	if err != nil {
+		return uuid.Nil, fmt.Errorf("find student profile: %w", err)
+	}
+	return userID, nil
+}
+
 func (r *PostgresRepository) ListSkills(ctx context.Context, q SkillQuery) ([]string, error) {
 	var query *string
 	if s := strings.TrimSpace(q.Query); s != "" {

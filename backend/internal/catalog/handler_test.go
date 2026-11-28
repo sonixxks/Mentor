@@ -35,6 +35,10 @@ func (f *fakeService) ListReviews(context.Context, uuid.UUID, int, int) ([]Revie
 	return nil, 0, nil
 }
 
+func (f *fakeService) Candidates(context.Context, uuid.UUID) ([]MentorSummary, error) {
+	return []MentorSummary{{ID: uuid.New(), FirstName: "Иван", Match: &MatchInfo{Percent: 80}}}, nil
+}
+
 func (f *fakeService) ListSkills(_ context.Context, q SkillQuery) ([]string, error) {
 	f.skills = q
 	return nil, nil

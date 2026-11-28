@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/google/uuid"
+	"github.com/sonixxks/Mentor/backend/internal/matching"
 	"github.com/sonixxks/Mentor/backend/internal/platform/postgres/pgtest"
 )
 
@@ -179,3 +180,41 @@ func TestRepositoryReviewsAndSkills(t *testing.T) {
 }
 
 func ptr[T any](v T) *T { return &v }
+
+func TestCandidatesWithDB(t *testing.T) {
+	pool := pgtest.Pool(t)
+	fx := pgtest.NewFixtures(t, pool)
+	svc := NewService(NewPostgresRepository(pool), matching.NewRepository(pool))
+	ctx := context.Background()
+
+	st := fx.Student("Анна", "Петрова")
+	fx.Exec(`UPDATE profiles SET onboarding_completed = FALSE, needs_curator_help = TRUE WHERE user_id = $1`, st)
+	var stProfile, mentorProfile uuid.UUID
+	if err := pool.QueryRow(ctx, `SELECT id FROM profiles WHERE user_id = $1`, st).Scan(&stProfile); err != nil {
+		t.Fatal(err)
+	}
+
+	goMentor := fx.Mentor("Иван", "Смирнов", pgtest.MentorOpts{})
+	fx.Mentor("Мария", "Лебедева", pgtest.MentorOpts{Skills: `[{"skill":"Python","level":3}]`})
+	full := fx.Mentor("Занятой", "Наставник", pgtest.MentorOpts{MaxStudents: 1})
+	fx.Workspace(fx.Student("Борис", "Иванов"), full, "active")
+	fx.Mentor("Скрытый", "Наставник", pgtest.MentorOpts{Unverified: true})
+
+	list, err := svc.Candidates(ctx, stProfile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(list) != 2 || list[0].ID != goMentor || list[0].Match == nil || list[0].Match.Breakdown.Skills != 100 {
+		t.Fatalf("candidates = %+v", list)
+	}
+
+	if err := pool.QueryRow(ctx, `SELECT id FROM profiles WHERE user_id = $1`, goMentor).Scan(&mentorProfile); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.Candidates(ctx, mentorProfile); !errors.Is(err, ErrStudentNotFound) {
+		t.Fatalf("mentor profile: %v", err)
+	}
+	if _, err := svc.Candidates(ctx, uuid.New()); !errors.Is(err, ErrStudentNotFound) {
+		t.Fatalf("missing profile: %v", err)
+	}
+}
