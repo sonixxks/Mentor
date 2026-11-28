@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/sonixxks/Mentor/backend/internal/account"
+	"github.com/sonixxks/Mentor/backend/internal/admin"
 	"github.com/sonixxks/Mentor/backend/internal/auth"
 	"github.com/sonixxks/Mentor/backend/internal/catalog"
 	"github.com/sonixxks/Mentor/backend/internal/chat"
@@ -127,19 +128,22 @@ func newRouter(pool *pgxpool.Pool, lg *slog.Logger, cfg *config.Config) (*http.S
 	refreshTokens := memory.NewRefreshTokenStore()
 	passwordService := account.NewPasswordService(userRepo, hasher, refreshTokens, transactionManager)
 	authService := auth.NewService(auth.ServiceDeps{
-		Users:          userRepo,
-		Profiles:       profileRepo,
-		Transactions:   transactionManager,
-		Tokens:         tokenManager,
-		Hasher:         hasher,
-		Codes:          auth.RandomCodeGenerator{},
-		RefreshTokens:  refreshTokens,
-		Registrations:  memory.NewRegistrationStore(),
-		ResendLimiter:  memory.NewResendLimiter(),
-		PasswordResets: memory.NewPasswordResetStore(),
-		Mailer:         devMailer,
-		ResetMailer:    devMailer,
+		Users:            userRepo,
+		Profiles:         profileRepo,
+		Transactions:     transactionManager,
+		Tokens:           tokenManager,
+		Hasher:           hasher,
+		Codes:            auth.RandomCodeGenerator{},
+		RefreshTokens:    refreshTokens,
+		Registrations:    memory.NewRegistrationStore(),
+		ResendLimiter:    memory.NewResendLimiter(),
+		PasswordResets:   memory.NewPasswordResetStore(),
+		Mailer:           devMailer,
+		ResetMailer:      devMailer,
+		Invitations:      memory.NewInvitationStore(),
+		InvitationMailer: devMailer,
 	}, auth.Settings{
+		Invitation: auth.InvitationSettings{TTL: cfg.Invitation.TTL, LinkBase: cfg.Invitation.LinkBase},
 		CodeSettings: auth.CodeSettings{
 			TTL:            cfg.ConfirmationCode.ExpiresInSeconds,
 			ResendInterval: cfg.ConfirmationCode.ResendAfterSeconds,
@@ -163,6 +167,7 @@ func newRouter(pool *pgxpool.Pool, lg *slog.Logger, cfg *config.Config) (*http.S
 	validate := validation.NewValidator()
 	authMiddleware := middleware.NewAuth(tokenManager)
 	handlers := []rest.ServiceHandler{
+		admin.NewHandler(authService, validate, authMiddleware, lg),
 		auth.NewHandler(validate, lg, authService),
 		account.NewHandler(userRepo, passwordService, authMiddleware, lg),
 		profilehttp.NewHandler(profileService, authMiddleware, lg),

@@ -11,6 +11,7 @@ import (
 var (
 	_ auth.Mailer              = (*LogMailer)(nil)
 	_ auth.PasswordResetMailer = (*LogMailer)(nil)
+	_ auth.InvitationMailer    = (*LogMailer)(nil)
 )
 
 // LogMailer вместо отправки письма пишет код в лог.
@@ -36,6 +37,14 @@ func (m *LogMailer) SendPasswordResetCode(ctx context.Context, email, code strin
 	m.log.InfoContext(ctx, "DEV MAILER: password reset code",
 		"email", email,
 		"code", code,
+	)
+	return nil
+}
+
+func (m *LogMailer) SendCuratorInvitation(ctx context.Context, email, link string) error {
+	m.log.InfoContext(ctx, "DEV MAILER: curator invitation",
+		"email", email,
+		"link", link,
 	)
 	return nil
 }

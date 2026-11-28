@@ -16,6 +16,13 @@ type Config struct {
 	ConfirmationCode ConfirmationCode
 	RefreshTokens    RefreshTokens
 	Uploads          Uploads
+	Invitation       Invitation
+}
+
+// Invitation — приглашения кураторов: срок жизни ссылки и страница фронтенда, на которую она ведёт.
+type Invitation struct {
+	TTL      time.Duration `env:"INVITATION_TTL" env-default:"48h"`
+	LinkBase string        `env:"INVITATION_LINK_BASE" env-default:"http://localhost:5173/invitation"`
 }
 
 // Uploads — загруженные файлы хранятся на диске и раздаются по /uploads/.
