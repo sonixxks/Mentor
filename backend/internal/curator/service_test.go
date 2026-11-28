@@ -75,6 +75,23 @@ func TestListWorkspaces(t *testing.T) {
 		if row.ID == healthy && (row.Severity != SeverityGreen || row.ProgressPercent != 50 || row.LastActivityAt == nil) {
 			t.Fatalf("healthy row = %+v", row)
 		}
+		// Открытый запрос: тема — первый навык, который хочет развить ученик.
+		if row.Topic == nil || *row.Topic != "Go" {
+			t.Fatalf("topic = %v, want Go", row.Topic)
+		}
+	}
+
+	// Пара по программе: тема — её название.
+	pkg := fx.Package(mentorID, "Подготовка к собеседованию", 4)
+	fx.Exec(`UPDATE requests SET service_package_id = $1 WHERE id = (SELECT request_id FROM workspaces WHERE id = $2)`, pkg, healthy)
+	page, err = svc.ListWorkspaces(ctx, WorkspaceFilter{Limit: 10})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, row := range page.Items {
+		if row.ID == healthy && (row.Topic == nil || *row.Topic != "Подготовка к собеседованию") {
+			t.Fatalf("package topic = %v", row.Topic)
+		}
 	}
 
 	withSignals := true

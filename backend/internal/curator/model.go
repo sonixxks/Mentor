@@ -62,6 +62,8 @@ type WorkspaceStats struct {
 	TasksCompleted int
 	TasksOverdue   int
 	LastRating     *int
+	// Topic — тема пары: название программы, а для открытого запроса — главный навык, который хочет развить ученик.
+	Topic *string
 }
 
 type SignalType string

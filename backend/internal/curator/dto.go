@@ -13,6 +13,7 @@ type workspaceRowJSON struct {
 	Severity        Severity        `json:"severity"`
 	StudentName     string          `json:"student_name"`
 	MentorName      string          `json:"mentor_name"`
+	Topic           *string         `json:"topic"`
 	ProgressPercent int             `json:"progress_percent"`
 	StartedAt       time.Time       `json:"started_at"`
 	LastActivityAt  *time.Time      `json:"last_activity_at"`
@@ -115,6 +116,7 @@ func toWorkspaceRowJSON(r WorkspaceRow) workspaceRowJSON {
 		Severity:        r.Severity,
 		StudentName:     r.StudentName,
 		MentorName:      r.MentorName,
+		Topic:           r.Topic,
 		ProgressPercent: r.ProgressPercent,
 		StartedAt:       r.StartedAt,
 		LastActivityAt:  r.LastActivityAt,

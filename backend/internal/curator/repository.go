@@ -19,9 +19,11 @@ const (
 		       btrim(concat_ws(' ', sp.first_name, sp.last_name)),
 		       btrim(concat_ws(' ', mp.first_name, mp.last_name)),
 		       sp.avatar_url, w.created_at, act.last_activity,
-		       t.total, t.completed, t.overdue, lr.rating
+		       t.total, t.completed, t.overdue, lr.rating,
+		       COALESCE(pkg.title, sp.target_skills->>0)
 		FROM workspaces w
 		JOIN requests r ON r.id = w.request_id
+		LEFT JOIN service_packages pkg ON pkg.id = r.service_package_id
 		LEFT JOIN profiles sp ON sp.user_id = r.student_id
 		LEFT JOIN profiles mp ON mp.user_id = r.mentor_id
 		LEFT JOIN LATERAL (
@@ -313,7 +315,7 @@ func scanStats(row pgx.Row) (WorkspaceStats, error) {
 	)
 	err := row.Scan(&s.ID, &status, &s.StudentID, &s.MentorID, &s.StudentName, &s.MentorName,
 		&s.StudentAvatar, &s.StartedAt, &s.LastActivityAt,
-		&s.TasksTotal, &s.TasksCompleted, &s.TasksOverdue, &s.LastRating)
+		&s.TasksTotal, &s.TasksCompleted, &s.TasksOverdue, &s.LastRating, &s.Topic)
 	if err != nil {
 		return WorkspaceStats{}, err
 	}
