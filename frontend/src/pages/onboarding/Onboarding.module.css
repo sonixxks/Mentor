@@ -128,23 +128,19 @@
 }
 
 .check input {
-  width: 20px;
-  height: 20px;
-  margin: 2px 0 0;
-  flex-shrink: 0;
-  accent-color: var(--color-accent-primary);
-  cursor: pointer;
+  margin: 0;
+}
+
+.checkTitle {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
 }
 
 .checkText {
   display: flex;
   flex-direction: column;
   gap: 2px;
-}
-
-.checkTitle {
-  font-size: 15px;
-  font-weight: 500;
 }
 
 @media (max-width: 767px) {

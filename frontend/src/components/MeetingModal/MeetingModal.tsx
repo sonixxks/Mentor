@@ -7,15 +7,9 @@ import { errorMessage } from '../../lib/errorMessage'
 import { Button } from '../ui/Button'
 import { Input } from '../ui/Input'
 import { Modal } from '../ui/Modal'
-import { Select } from '../ui/Select'
 import styles from './MeetingModal.module.css'
 
-const DURATIONS = [
-  { value: '30', label: '30 минут' },
-  { value: '45', label: '45 минут' },
-  { value: '60', label: '60 минут' },
-  { value: '90', label: '90 минут' },
-]
+const SESSION_MINUTES = 60
 
 type MeetingModalProps = {
   workspaceId: string
@@ -28,7 +22,6 @@ export function MeetingModal({ workspaceId, partnerName, onClose }: MeetingModal
   const [title, setTitle] = useState('')
   const [date, setDate] = useState(todayEkb(1))
   const [time, setTime] = useState('18:00')
-  const [duration, setDuration] = useState('60')
 
   const filled = Boolean(date && time)
   const inPast = filled && Date.parse(fromEkb(date, time)) < Date.now()
@@ -36,7 +29,7 @@ export function MeetingModal({ workspaceId, partnerName, onClose }: MeetingModal
   const create = useMutation({
     mutationFn: () => {
       const start = fromEkb(date, time)
-      const end = new Date(Date.parse(start) + Number(duration) * 60000).toISOString()
+      const end = new Date(Date.parse(start) + SESSION_MINUTES * 60000).toISOString()
       return createMeeting(workspaceId, {
         title: title.trim() || undefined,
         start_time: start,
@@ -76,16 +69,9 @@ export function MeetingModal({ workspaceId, partnerName, onClose }: MeetingModal
           <Input label="Время" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
         </div>
 
-        <Select
-          label="Длительность"
-          options={DURATIONS}
-          value={duration}
-          onChange={(e) => setDuration(e.target.value)}
-        />
-
         <p className={styles.hint}>
-          Время по Екатеринбургу (UTC+5). {partnerName} получит уведомление, звонок пройдёт по
-          постоянной ссылке пары.
+          Занятие длится 60 минут, время по Екатеринбургу (UTC+5). {partnerName} получит
+          уведомление, звонок пройдёт по постоянной ссылке пары.
         </p>
 
         {inPast ? <p className={styles.error}>Выберите время в будущем.</p> : null}

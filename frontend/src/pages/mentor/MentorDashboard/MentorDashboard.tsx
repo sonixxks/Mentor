@@ -3,13 +3,14 @@ import { clsx } from 'clsx'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getCalendar } from '../../../api/calendar'
-import { getMyMentorStats, getMyReviews } from '../../../api/mentors'
+import { getMentorReviews, getMyMentorStats } from '../../../api/mentors'
 import { getMyRequests } from '../../../api/requests'
 import { getMyWorkspaces } from '../../../api/workspaces'
 import type { Meeting, WorkspaceSummary } from '../../../api/workspaces'
 import { RescheduleModal } from '../../../components/RescheduleModal'
 import { Avatar } from '../../../components/ui/Avatar'
 import { Button } from '../../../components/ui/Button'
+import { useMe } from '../../../hooks/useMe'
 import { dayLabel, formatDate, formatTime, todayEkb } from '../../../lib/dates'
 import { reviewsLabel } from '../../../lib/labels'
 import { plural } from '../../../lib/plural'
@@ -42,6 +43,7 @@ export function MentorDashboard() {
   const from = todayEkb()
   const to = todayEkb(UPCOMING_DAYS)
 
+  const me = useMe()
   const stats = useQuery({ queryKey: ['mentor-stats'], queryFn: getMyMentorStats })
   const workspaces = useQuery({ queryKey: ['workspaces'], queryFn: getMyWorkspaces })
   const calendar = useQuery({
@@ -52,7 +54,11 @@ export function MentorDashboard() {
     queryKey: ['requests', 'active'],
     queryFn: () => getMyRequests('active'),
   })
-  const reviews = useQuery({ queryKey: ['my-reviews'], queryFn: () => getMyReviews() })
+  const reviews = useQuery({
+    queryKey: ['mentor', me.data?.id, 'reviews'],
+    queryFn: () => getMentorReviews(me.data!.id),
+    enabled: Boolean(me.data),
+  })
 
   const pairs = workspaces.data?.items ?? []
   const partnerName = (workspaceId: string) =>
@@ -229,7 +235,7 @@ export function MentorDashboard() {
               <p className={styles.muted}>Отзывов пока нет. Они появятся после первых встреч.</p>
             ) : null}
 
-            {reviews.data?.items.map((review) => (
+            {reviews.data?.items.slice(0, 3).map((review) => (
               <article key={review.id} className={styles.review}>
                 <span className={styles.stars} aria-label={`${review.rating} из 5`}>
                   {'★'.repeat(review.rating)}

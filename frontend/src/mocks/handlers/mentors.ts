@@ -2,10 +2,10 @@ import { http, HttpResponse } from 'msw'
 import type { MentorDetail } from '../../api/mentors'
 import { MENTORS, REVIEWS } from '../data/mentors'
 import { API, currentUser, error, unauthorized } from '../db'
+import { MENTOR_ID_BY_USER } from '../data/requests'
 
 const EXPERIENCE_ORDER = ['1_to_3', '3_to_5', '5_to_10', 'over_10']
 
-/** Полный профиль → карточка каталога. match показываем только ученику */
 function toSummary(mentor: MentorDetail, withMatch: boolean) {
   const {
     help_topics,
@@ -20,7 +20,6 @@ function toSummary(mentor: MentorDetail, withMatch: boolean) {
 }
 
 export const mentorHandlers = [
-  // Этот адрес раньше /mentors/:id, иначе «recommendations» примется за id
   http.get(`${API}/mentors/recommendations`, ({ request }) => {
     const user = currentUser(request)
     if (!user) return unauthorized()
@@ -91,7 +90,8 @@ export const mentorHandlers = [
   }),
 
   http.get(`${API}/mentors/:id/reviews`, ({ params }) => {
-    const items = REVIEWS[String(params.id)] ?? []
+    const id = String(params.id)
+    const items = REVIEWS[MENTOR_ID_BY_USER[id] ?? id] ?? []
     return HttpResponse.json({ total: items.length, page: 1, items })
   }),
 ]
