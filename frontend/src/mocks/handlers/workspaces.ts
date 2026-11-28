@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import type { TaskStatus, TaskStatusUpdate } from '../../api/workspaces'
-import { MENTORS, REVIEWS } from '../data/mentors'
+import { MENTORS } from '../data/mentors'
 import { MENTOR_ID_BY_USER } from '../data/requests'
 import { addSystemMessage, saveStore, store } from '../data/workspaces'
 import type { MockMeeting, MockMessage, MockTask, MockWorkspace } from '../data/workspaces'
@@ -159,15 +159,6 @@ export const workspaceHandlers = [
       completed_pairs: mine.length - active,
       meetings_this_month: meetings.length,
     })
-  }),
-
-  http.get(`${API}/mentors/me/reviews`, ({ request }) => {
-    const user = currentUser(request)
-    if (!user) return unauthorized()
-    if (user.role !== 'mentor') return error(403, 'FORBIDDEN', 'Mentors only')
-    const items = REVIEWS[MENTOR_ID_BY_USER[user.id]] ?? []
-    const limit = Number(new URL(request.url).searchParams.get('limit') ?? 10)
-    return HttpResponse.json({ total: items.length, page: 1, items: items.slice(0, limit) })
   }),
 
   http.get(`${API}/calendar`, ({ request }) => {
