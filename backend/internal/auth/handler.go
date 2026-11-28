@@ -33,6 +33,7 @@ type AuthService interface {
 	ForgotPassword(ctx context.Context, req ForgotPasswordRequest) (RegisterResult, error)
 	VerifyResetCode(ctx context.Context, req VerifyResetCodeRequest) error
 	ResetPassword(ctx context.Context, req ResetPasswordRequest) (TokenPair, error)
+	AcceptInvitation(ctx context.Context, req AcceptInvitationRequest) (TokenPair, error)
 }
 
 func (h *AuthHandler) handleRegister(w http.ResponseWriter, r *http.Request) {
@@ -110,6 +111,27 @@ func (h *AuthHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /auth/password/forgot", h.handleForgotPassword)
 	mux.HandleFunc("POST /auth/password/verify-code", h.handleVerifyResetCode)
 	mux.HandleFunc("POST /auth/password/reset", h.handleResetPassword)
+
+	//Curator invitation
+	mux.HandleFunc("POST /auth/invitation/accept", h.handleAcceptInvitation)
+}
+
+func (h *AuthHandler) handleAcceptInvitation(w http.ResponseWriter, r *http.Request) {
+	var req AcceptInvitationRequest
+	if !httpx.ReadBodyWithLimit(w, r, &req) {
+		return
+	}
+	req.Token = strings.TrimSpace(req.Token)
+	if err := h.validate.Struct(req); err != nil {
+		httpx.SendValidationErrors(w, err, http.StatusBadRequest)
+		return
+	}
+	pair, err := h.authService.AcceptInvitation(r.Context(), req)
+	if err != nil {
+		h.writeError(w, r, "invitation-accept", err)
+		return
+	}
+	httpx.SendJSON(w, http.StatusOK, TokenResponse{AccessToken: pair.AccessToken, RefreshToken: pair.RefreshToken})
 }
 
 func (h *AuthHandler) handleForgotPassword(w http.ResponseWriter, r *http.Request) {

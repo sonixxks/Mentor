@@ -16,6 +16,7 @@ import (
 type Settings struct {
 	CodeSettings         CodeSettings
 	RefreshTokenSettings RefreshTokenSettings
+	Invitation           InvitationSettings
 }
 
 // ServiceDeps — зависимости сервиса. Структура вместо длинного списка
@@ -35,6 +36,10 @@ type ServiceDeps struct {
 	// Восстановление пароля.
 	PasswordResets PasswordResetStore
 	ResetMailer    PasswordResetMailer
+
+	// Приглашения кураторов.
+	Invitations      InvitationStore
+	InvitationMailer InvitationMailer
 }
 
 type Service struct {
@@ -51,6 +56,9 @@ type Service struct {
 
 	passwordResets PasswordResetStore
 	resetMailer    PasswordResetMailer
+
+	invitations      InvitationStore
+	invitationMailer InvitationMailer
 
 	settings Settings
 	now      func() time.Time // подменяется в тестах
@@ -71,6 +79,9 @@ func NewService(deps ServiceDeps, settings Settings) *Service {
 
 		passwordResets: deps.PasswordResets,
 		resetMailer:    deps.ResetMailer,
+
+		invitations:      deps.Invitations,
+		invitationMailer: deps.InvitationMailer,
 
 		settings: settings,
 		now:      time.Now,

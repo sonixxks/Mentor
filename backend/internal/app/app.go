@@ -11,6 +11,7 @@ import (
 	"net/http"
 
 	"github.com/sonixxks/Mentor/backend/internal/account"
+	"github.com/sonixxks/Mentor/backend/internal/admin"
 	"github.com/sonixxks/Mentor/backend/internal/auth"
 	"github.com/sonixxks/Mentor/backend/internal/catalog"
 	"github.com/sonixxks/Mentor/backend/internal/chat"
@@ -114,8 +115,15 @@ func Run(ctx context.Context, lg *slog.Logger, cfg *config.Config) error {
 
 			PasswordResets: memory.NewPasswordResetStore(),
 			ResetMailer:    devMailer,
+
+			Invitations:      memory.NewInvitationStore(),
+			InvitationMailer: devMailer,
 		},
-		auth.Settings{CodeSettings: codeSettings, RefreshTokenSettings: refreshTokenSettings},
+		auth.Settings{
+			CodeSettings:         codeSettings,
+			RefreshTokenSettings: refreshTokenSettings,
+			Invitation:           auth.InvitationSettings{TTL: cfg.Invitation.TTL, LinkBase: cfg.Invitation.LinkBase},
+		},
 	)
 	matcher := matching.NewRepository(pool)
 	requestService := requests.NewService(requests.NewPostgresRepository(pool), matcher)
@@ -128,6 +136,7 @@ func Run(ctx context.Context, lg *slog.Logger, cfg *config.Config) error {
 	serviceHandlers = append(serviceHandlers,
 		auth.NewHandler(validate, lg, authService),
 		account.NewHandler(userRepository, authMiddleware, lg),
+		admin.NewHandler(authService, validate, authMiddleware, lg),
 		profilehttp.NewHandler(profileService, authMiddleware, lg),
 	)
 	serviceHandlers = append(serviceHandlers,
