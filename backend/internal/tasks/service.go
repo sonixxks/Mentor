@@ -38,12 +38,6 @@ func NewService(repo Repository, tx TransactionManager) *Service {
 	return &Service{repo: repo, tx: tx}
 }
 
-type statusInput struct {
-	Status        string  `json:"status"`
-	Artifacts     *string `json:"artifacts_url"`
-	MentorComment *string `json:"mentor_comment"`
-}
-
 type invalidInput string
 
 func (e invalidInput) Error() string { return string(e) }
