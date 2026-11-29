@@ -77,13 +77,6 @@ func NewService(deps ServiceDeps, settings Settings) *Service {
 	}
 }
 
-// RegisterResult — что знает клиент после шага 1: сколько живёт код
-// и когда можно запросить его повторно (CodeSentResponse).
-type RegisterResult struct {
-	CodeExpiresIn time.Duration
-	ResendAfter   time.Duration
-}
-
 func normalizeEmail(email string) string {
 	return strings.ToLower(strings.TrimSpace(email))
 }
@@ -179,8 +172,7 @@ func (s *Service) Register(ctx context.Context, req RegRequest) (result Register
 	}
 
 	if err = s.mailer.SendVerificationCode(ctx, email, code); err != nil {
-		// Письмо не ушло: запись без кода у пользователя бесполезна.
-		_ = s.registrations.Delete(context.WithoutCancel(ctx), email)
+		// Оставляем регистрацию до истечения TTL для повторной отправки кода.
 		return RegisterResult{}, fmt.Errorf("send verification code: %w", err)
 	}
 
@@ -243,4 +235,53 @@ func (s *Service) VerifyEmail(ctx context.Context, req VerifyEmailRequest) (Toke
 		return TokenPair{}, err
 	}
 	return s.issueTokenPair(ctx, created, false)
+}
+
+func (s *Service) ResendCode(ctx context.Context, req ResendCodeRequest) (result RegisterResult, err error) {
+	email := normalizeEmail(req.Email)
+	settings := s.settings.CodeSettings
+	result = RegisterResult{CodeExpiresIn: settings.TTL, ResendAfter: settings.ResendInterval}
+	key := verifyEmailLimiterKey(email)
+	acquired, retryAfter, err := s.resendLimiter.Acquire(ctx, key, settings.ResendInterval)
+	if err != nil {
+		return RegisterResult{}, fmt.Errorf("acquire resend limit: %w", err)
+	}
+	if !acquired {
+		return RegisterResult{}, &RateLimitedError{RetryAfter: retryAfter}
+	}
+	defer func() {
+		if err != nil {
+			_ = s.resendLimiter.Release(context.WithoutCancel(ctx), key)
+		}
+	}()
+
+	pending, err := s.registrations.Get(ctx, email)
+	if errors.Is(err, ErrRegistrationNotFound) {
+		return result, nil
+	}
+	if err != nil {
+		return RegisterResult{}, fmt.Errorf("get pending registration: %w", err)
+	}
+	for range 8 {
+		code, err := s.codes.Generate()
+		if err != nil {
+			return RegisterResult{}, err
+		}
+		nextHash := hashCode(settings.HashSecret, code)
+		if nextHash == pending.CodeHash {
+			continue
+		}
+		updated, err := s.registrations.ReplaceCode(ctx, email, pending.CodeHash, nextHash, settings.TTL)
+		if err != nil {
+			return RegisterResult{}, fmt.Errorf("replace registration code: %w", err)
+		}
+		if !updated {
+			return result, nil
+		}
+		if err := s.mailer.SendVerificationCode(ctx, email, code); err != nil {
+			return RegisterResult{}, fmt.Errorf("send verification code: %w", err)
+		}
+		return result, nil
+	}
+	return RegisterResult{}, errors.New("could not generate a distinct verification code")
 }

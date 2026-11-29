@@ -156,7 +156,7 @@ func TestRegisterEmailTaken(t *testing.T) {
 	}
 }
 
-func TestRegisterMailFailReleases(t *testing.T) {
+func TestRegisterMailFailureKeepsRegistrationForResend(t *testing.T) {
 	store := &fakeStore{m: map[string]PendingRegistration{}}
 	lim := &fakeLimiter{held: map[string]bool{}}
 	s := newTestService(&fakeUsers{}, store, lim, &fakeMailer{err: errors.New("smtp down")})
@@ -164,8 +164,11 @@ func TestRegisterMailFailReleases(t *testing.T) {
 	if err == nil {
 		t.Fatal("want err")
 	}
-	if len(store.m) != 0 || lim.released != 1 || len(lim.held) != 0 {
-		t.Fatalf("cleanup failed: store=%d released=%d", len(store.m), lim.released)
+	if _, err := store.Get(context.Background(), normalizeEmail(req().Email)); err != nil {
+		t.Fatalf("pending registration unavailable for resend: %v", err)
+	}
+	if lim.released != 1 || len(lim.held) != 0 {
+		t.Fatal("resend should be available immediately")
 	}
 	if st, _ := mapError(err); st != 500 {
 		t.Fatal(st)
