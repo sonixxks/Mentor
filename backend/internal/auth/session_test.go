@@ -228,3 +228,36 @@ func TestRefresh(t *testing.T) {
 		t.Fatalf("unknown token: %v", err)
 	}
 }
+
+// Даже если refresh-сессия осталась в хранилище, она относится к старому паролю.
+func TestRefreshAfterPasswordChange(t *testing.T) {
+	e := newEnv(t)
+	ctx := t.Context()
+	email := "changed@example.com"
+	old := register(t, e, email)
+	rec, err := e.users.FindByEmail(ctx, email)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hasher, err := auth.NewPasswordHasher(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	newHash, err := hasher.GenerateHash("updated123")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := e.users.UpdatePassword(ctx, rec.User.ID, newHash); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.svc.Refresh(ctx, auth.RefreshRequest{RefreshToken: old.RefreshToken}); !errors.Is(err, auth.ErrRefreshTokenNotFound) {
+		t.Fatalf("old session: %v", err)
+	}
+	fresh, err := e.svc.Login(ctx, auth.LoginRequest{Email: email, Password: "updated123"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.svc.Refresh(ctx, auth.RefreshRequest{RefreshToken: fresh.RefreshToken}); err != nil {
+		t.Fatal(err)
+	}
+}

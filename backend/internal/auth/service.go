@@ -92,7 +92,7 @@ func (s *Service) issueTokenPair(ctx context.Context, u user.User, rememberMe bo
 	err = s.refreshToken.Save(
 		ctx,
 		hashRefreshToken(refreshToken),
-		RefreshSession{UserID: u.ID, RememberMe: rememberMe},
+		RefreshSession{UserID: u.ID, RememberMe: rememberMe, PasswordChangedAt: u.PasswordChangedAt},
 		refreshTokenTTL,
 	)
 	if err != nil {
