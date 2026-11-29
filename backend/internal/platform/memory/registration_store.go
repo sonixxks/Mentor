@@ -115,3 +115,17 @@ func (s *RegistrationStore) ConsumeCode(_ context.Context, email, codeHash strin
 	delete(s.entries, email)
 	return e.pending, nil
 }
+
+func (s *RegistrationStore) ReplaceCode(_ context.Context, email, oldHash, newHash string, ttl time.Duration) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	entry, ok := s.aliveLocked(email)
+	if !ok || entry.pending.CodeHash != oldHash {
+		return false, nil
+	}
+	entry.pending.CodeHash = newHash
+	entry.pending.Attempts = 0
+	entry.expiresAt = s.now().Add(ttl)
+	s.entries[email] = entry
+	return true, nil
+}

@@ -39,6 +39,8 @@ type TransactionManager interface {
 // RegistrationStore хранит незавершённые регистрации до подтверждения почты (в проде — Redis).
 // Ключ — нормализованный email.
 type RegistrationStore interface {
+	// ReplaceCode updates a live registration only if its code still matches.
+	ReplaceCode(ctx context.Context, email, oldHash, newHash string, ttl time.Duration) (bool, error)
 	ConsumeCode(ctx context.Context, email, codeHash string, maxAttempts int) (PendingRegistration, error)
 	// Save создаёт или перезаписывает запись (счётчик попыток обнуляется) и ставит TTL.
 	Save(ctx context.Context, p PendingRegistration, ttl time.Duration) error

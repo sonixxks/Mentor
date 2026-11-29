@@ -53,7 +53,8 @@ func TestVerifyRegistrationHTTP(t *testing.T) {
 	}
 	mail := &inbox{}
 	registrations := memory.NewRegistrationStore()
-	svc := auth.NewService(auth.ServiceDeps{Users: user.NewRepository(tx), Profiles: profile.NewRepository(tx), Transactions: tx, Tokens: tokens, Hasher: hasher, RefreshTokens: memory.NewRefreshTokenStore(), Registrations: registrations, ResendLimiter: memory.NewResendLimiter(), Mailer: mail, Codes: auth.RandomCodeGenerator{}}, auth.Settings{CodeSettings: auth.CodeSettings{TTL: 10 * time.Minute, ResendInterval: time.Minute, MaxAttempts: 3, HashSecret: []byte("test")}, RefreshTokenSettings: auth.NewRefreshTokenSettings(time.Hour, time.Hour)})
+	limiter := memory.NewResendLimiter()
+	svc := auth.NewService(auth.ServiceDeps{Users: user.NewRepository(tx), Profiles: profile.NewRepository(tx), Transactions: tx, Tokens: tokens, Hasher: hasher, RefreshTokens: memory.NewRefreshTokenStore(), Registrations: registrations, ResendLimiter: limiter, Mailer: mail, Codes: auth.RandomCodeGenerator{}}, auth.Settings{CodeSettings: auth.CodeSettings{TTL: 10 * time.Minute, ResendInterval: time.Minute, MaxAttempts: 3, HashSecret: []byte("test")}, RefreshTokenSettings: auth.NewRefreshTokenSettings(time.Hour, time.Hour)})
 	router := rest.NewRouter([]rest.ServiceHandler{auth.NewHandler(validation.NewValidator(), slog.Default(), svc)}, "v1")
 	post := func(path, body string) *httptest.ResponseRecorder {
 		r := httptest.NewRequest("POST", "/api/v1/auth/"+path, strings.NewReader(body))
@@ -118,6 +119,21 @@ func TestVerifyRegistrationHTTP(t *testing.T) {
 				}
 				count(0)
 			case "parallel":
+				resendBody := fmt.Sprintf(`{"email":%q}`, email)
+				if w := post("resend-code", resendBody); w.Code != 429 {
+					t.Fatal(w.Code, w.Body)
+				}
+				if err := limiter.Release(ctx, "verify-email:"+email); err != nil {
+					t.Fatal(err)
+				}
+				old := mail.code
+				if w := post("resend-code", resendBody); w.Code != 200 {
+					t.Fatal(w.Code, w.Body)
+				}
+				if w := verify(old); w.Code != 400 {
+					t.Fatal(w.Code, w.Body)
+				}
+
 				results := make(chan *httptest.ResponseRecorder, 2)
 				for range 2 {
 					go func() { results <- verify(mail.code) }()

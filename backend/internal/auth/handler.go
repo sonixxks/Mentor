@@ -26,8 +26,9 @@ type AuthHandler struct {
 
 type AuthService interface {
 	VerifyEmail(context.Context, VerifyEmailRequest) (TokenPair, error)
-	Register(ctx context.Context, req RegRequest) (RegisterResult, error)
+	Register(ctx context.Context, req RegRequest) (CodeSend, error)
 	Login(ctx context.Context, req LoginRequest) (TokenPair, error)
+	ResendCode(context.Context, ResendCodeRequest) (CodeSend, error)
 }
 
 func (h *AuthHandler) handleRegister(w http.ResponseWriter, r *http.Request) {
@@ -89,14 +90,28 @@ func (h *AuthHandler) handleLogin(w http.ResponseWriter, r *http.Request) {
 	httpx.SendJSON(w, http.StatusOK, resp)
 }
 
-func (h *AuthHandler) Register(mux *http.ServeMux) {
+func (h *AuthHandler) handleResendCode(w http.ResponseWriter, r *http.Request) {
+	var req ResendCodeRequest
+	if !httpx.ReadBodyWithLimit(w, r, &req) {
+		return
+	}
+	req.Email = normalizeEmail(req.Email)
+	if err := h.validate.Struct(req); err != nil {
+		httpx.SendValidationErrors(w, err, http.StatusBadRequest)
+		return
+	}
+	resendCode, err := h.authService.ResendCode(r.Context(), req)
+	if err != nil {
+		h.writeError(w, r, "resend-code", err)
+		return
+	}
 
-	mux.HandleFunc("POST /auth/verify-email", h.handleVerifyEmail)
-	//Registration
-	mux.HandleFunc("POST /auth/register", h.handleRegister)
+	resp := CodeSentResponse{
+		ExpiresInSeconds:   int(resendCode.CodeExpiresIn.Seconds()),
+		ResendAfterSeconds: int(resendCode.ResendAfter.Seconds()),
+	}
 
-	//Login
-	mux.HandleFunc("POST /auth/login", h.handleLogin)
+	httpx.SendJSON(w, http.StatusOK, resp)
 }
 
 func (h *AuthHandler) handleVerifyEmail(w http.ResponseWriter, r *http.Request) {
@@ -115,4 +130,14 @@ func (h *AuthHandler) handleVerifyEmail(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	httpx.SendJSON(w, http.StatusCreated, TokenResponse{AccessToken: pair.AccessToken, RefreshToken: pair.RefreshToken})
+}
+
+func (h *AuthHandler) Register(mux *http.ServeMux) {
+	mux.HandleFunc("POST /auth/resend-code", h.handleResendCode)
+	mux.HandleFunc("POST /auth/verify-email", h.handleVerifyEmail)
+	//Registration
+	mux.HandleFunc("POST /auth/register", h.handleRegister)
+
+	//Login
+	mux.HandleFunc("POST /auth/login", h.handleLogin)
 }
