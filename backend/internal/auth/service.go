@@ -31,6 +31,10 @@ type ServiceDeps struct {
 	ResendLimiter ResendLimiter
 	Mailer        Mailer
 	Codes         CodeGenerator
+
+	// Восстановление пароля.
+	PasswordResets PasswordResetStore
+	ResetMailer    PasswordResetMailer
 }
 
 type Service struct {
@@ -44,6 +48,9 @@ type Service struct {
 	resendLimiter ResendLimiter
 	mailer        Mailer
 	codes         CodeGenerator
+
+	passwordResets PasswordResetStore
+	resetMailer    PasswordResetMailer
 
 	settings Settings
 	now      func() time.Time // подменяется в тестах
@@ -61,8 +68,12 @@ func NewService(deps ServiceDeps, settings Settings) *Service {
 		resendLimiter: deps.ResendLimiter,
 		mailer:        deps.Mailer,
 		codes:         deps.Codes,
-		settings:      settings,
-		now:           time.Now,
+
+		passwordResets: deps.PasswordResets,
+		resetMailer:    deps.ResetMailer,
+
+		settings: settings,
+		now:      time.Now,
 	}
 }
 
@@ -93,11 +104,11 @@ func (s *Service) issueTokenPair(ctx context.Context, u user.User, rememberMe bo
 
 // Register — шаг 1 регистрации: проверяет данные, сохраняет их до подтверждения
 // и отправляет код на почту. В PostgreSQL ничего не пишет: аккаунт создаётся в VerifyEmail.
-func (s *Service) Register(ctx context.Context, req RegRequest) (result CodeSend, err error) {
+func (s *Service) Register(ctx context.Context, req RegRequest) (result RegisterResult, err error) {
 	email := normalizeEmail(req.Email)
 
 	if !req.Role.Registrable() {
-		return CodeSend{}, ErrInvalidRole
+		return RegisterResult{}, ErrInvalidRole
 	}
 
 	// Быстрая проверка, чтобы не слать письмо на занятую почту.
@@ -105,20 +116,20 @@ func (s *Service) Register(ctx context.Context, req RegRequest) (result CodeSend
 	// поэтому ErrEmailTaken ещё раз обрабатывается в VerifyEmail по уникальному индексу.
 	exists, err := s.userRepo.ExistsByEmail(ctx, email)
 	if err != nil {
-		return CodeSend{}, fmt.Errorf("check email: %w", err)
+		return RegisterResult{}, fmt.Errorf("check email: %w", err)
 	}
 	if exists {
-		return CodeSend{}, user.ErrEmailTaken
+		return RegisterResult{}, user.ErrEmailTaken
 	}
 
 	// Лимит отправки занимаем до дорогих операций (bcrypt, письмо).
 	limiterKey := verifyEmailLimiterKey(email)
 	acquired, retryAfter, err := s.resendLimiter.Acquire(ctx, limiterKey, s.settings.CodeSettings.ResendInterval)
 	if err != nil {
-		return CodeSend{}, fmt.Errorf("acquire resend limit: %w", err)
+		return RegisterResult{}, fmt.Errorf("acquire resend limit: %w", err)
 	}
 	if !acquired {
-		return CodeSend{}, &RateLimitedError{RetryAfter: retryAfter}
+		return RegisterResult{}, &RateLimitedError{RetryAfter: retryAfter}
 	}
 	// Если дальше что-то упало, письмо не ушло: освобождаем лимит,
 	// чтобы пользователь мог сразу повторить, а не ждать минуту.
@@ -131,12 +142,12 @@ func (s *Service) Register(ctx context.Context, req RegRequest) (result CodeSend
 
 	passwordHash, err := s.hasher.GenerateHash(req.Password)
 	if err != nil {
-		return CodeSend{}, fmt.Errorf("generate hash: %w", err)
+		return RegisterResult{}, fmt.Errorf("generate hash: %w", err)
 	}
 
 	code, err := s.codes.Generate()
 	if err != nil {
-		return CodeSend{}, err
+		return RegisterResult{}, err
 	}
 
 	var middleName *string
@@ -157,15 +168,15 @@ func (s *Service) Register(ctx context.Context, req RegRequest) (result CodeSend
 
 	// Повторная регистрация того же email перезаписывает запись и выдаёт новый код.
 	if err = s.registrations.Save(ctx, pending, s.settings.CodeSettings.TTL); err != nil {
-		return CodeSend{}, fmt.Errorf("save pending registration: %w", err)
+		return RegisterResult{}, fmt.Errorf("save pending registration: %w", err)
 	}
 
 	if err = s.mailer.SendVerificationCode(ctx, email, code); err != nil {
 		// Оставляем регистрацию до истечения TTL для повторной отправки кода.
-		return CodeSend{}, fmt.Errorf("send verification code: %w", err)
+		return RegisterResult{}, fmt.Errorf("send verification code: %w", err)
 	}
 
-	return CodeSend{
+	return RegisterResult{
 		CodeExpiresIn: s.settings.CodeSettings.TTL,
 		ResendAfter:   s.settings.CodeSettings.ResendInterval,
 	}, nil
@@ -226,17 +237,17 @@ func (s *Service) VerifyEmail(ctx context.Context, req VerifyEmailRequest) (Toke
 	return s.issueTokenPair(ctx, created, false)
 }
 
-func (s *Service) ResendCode(ctx context.Context, req ResendCodeRequest) (result CodeSend, err error) {
+func (s *Service) ResendCode(ctx context.Context, req ResendCodeRequest) (result RegisterResult, err error) {
 	email := normalizeEmail(req.Email)
 	settings := s.settings.CodeSettings
-	result = CodeSend{CodeExpiresIn: settings.TTL, ResendAfter: settings.ResendInterval}
+	result = RegisterResult{CodeExpiresIn: settings.TTL, ResendAfter: settings.ResendInterval}
 	key := verifyEmailLimiterKey(email)
 	acquired, retryAfter, err := s.resendLimiter.Acquire(ctx, key, settings.ResendInterval)
 	if err != nil {
-		return CodeSend{}, fmt.Errorf("acquire resend limit: %w", err)
+		return RegisterResult{}, fmt.Errorf("acquire resend limit: %w", err)
 	}
 	if !acquired {
-		return CodeSend{}, &RateLimitedError{RetryAfter: retryAfter}
+		return RegisterResult{}, &RateLimitedError{RetryAfter: retryAfter}
 	}
 	defer func() {
 		if err != nil {
@@ -249,12 +260,12 @@ func (s *Service) ResendCode(ctx context.Context, req ResendCodeRequest) (result
 		return result, nil
 	}
 	if err != nil {
-		return CodeSend{}, fmt.Errorf("get pending registration: %w", err)
+		return RegisterResult{}, fmt.Errorf("get pending registration: %w", err)
 	}
 	for range 8 {
 		code, err := s.codes.Generate()
 		if err != nil {
-			return CodeSend{}, err
+			return RegisterResult{}, err
 		}
 		nextHash := hashCode(settings.HashSecret, code)
 		if nextHash == pending.CodeHash {
@@ -262,15 +273,15 @@ func (s *Service) ResendCode(ctx context.Context, req ResendCodeRequest) (result
 		}
 		updated, err := s.registrations.ReplaceCode(ctx, email, pending.CodeHash, nextHash, settings.TTL)
 		if err != nil {
-			return CodeSend{}, fmt.Errorf("replace registration code: %w", err)
+			return RegisterResult{}, fmt.Errorf("replace registration code: %w", err)
 		}
 		if !updated {
 			return result, nil
 		}
 		if err := s.mailer.SendVerificationCode(ctx, email, code); err != nil {
-			return CodeSend{}, fmt.Errorf("send verification code: %w", err)
+			return RegisterResult{}, fmt.Errorf("send verification code: %w", err)
 		}
 		return result, nil
 	}
-	return CodeSend{}, errors.New("could not generate a distinct verification code")
+	return RegisterResult{}, errors.New("could not generate a distinct verification code")
 }

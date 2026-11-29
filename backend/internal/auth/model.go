@@ -10,7 +10,7 @@ type TokenPair struct {
 	AccessExpiresAt time.Time
 }
 
-type CodeSend struct {
+type RegisterResult struct {
 	CodeExpiresIn time.Duration
 	ResendAfter   time.Duration
 }

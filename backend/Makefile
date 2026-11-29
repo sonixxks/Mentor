@@ -10,7 +10,9 @@ MIGRATIONS_DIR := ./migrations
 -include .env
 export
 
-GOOSE_DBSTRING = postgres://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)?sslmode=$(DB_SSL_MODE)
+# Не GOOSE_DBSTRING: export передаёт переменные в окружение, и goose с GOOSE_DBSTRING
+# в окружении принимает адрес базы из аргументов за название команды.
+DB_DSN = postgres://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)?sslmode=$(DB_SSL_MODE)
 
 run:
 	go run $(MAIN_PATH)
@@ -29,9 +31,9 @@ test:
 
 #Docker
 db-up:
-	docker-compose up -d
+	docker compose up -d
 db-down:
-	docker-compose down
+	docker compose down
 db-logs:
 	docker compose logs postgres -f
 db-reset:
@@ -40,10 +42,10 @@ db-reset:
 
 #Migrations
 migrate-up:
-	$(GOOSE) -dir $(MIGRATIONS_DIR) postgres "$(GOOSE_DBSTRING)" up
+	$(GOOSE) -dir $(MIGRATIONS_DIR) postgres "$(DB_DSN)" up
 migrate-down:
-	$(GOOSE) -dir $(MIGRATIONS_DIR) postgres "$(GOOSE_DBSTRING)" down
+	$(GOOSE) -dir $(MIGRATIONS_DIR) postgres "$(DB_DSN)" down
 migrate-status:
-	$(GOOSE) -dir $(MIGRATIONS_DIR) postgres "$(GOOSE_DBSTRING)" status
+	$(GOOSE) -dir $(MIGRATIONS_DIR) postgres "$(DB_DSN)" status
 migrate-create:
 	$(GOOSE) -dir $(MIGRATIONS_DIR) -s create $(name) sql
