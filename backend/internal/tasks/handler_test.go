@@ -29,7 +29,8 @@ func TestTasksHTTP(t *testing.T) {
 		t.Fatal(err)
 	}
 	mux := http.NewServeMux()
-	NewHandler(NewService(NewRepository(postgres.NewTransactionManager(pool))), middleware.NewAuth(tokens), slog.Default()).Register(mux)
+	tx := postgres.NewTransactionManager(pool)
+	NewHandler(NewService(NewRepository(tx), tx), middleware.NewAuth(tokens), slog.Default()).Register(mux)
 	token := func(id uuid.UUID, role user.Role) string {
 		t.Helper()
 		s, _, err := tokens.IssueAccessToken(id, role)
