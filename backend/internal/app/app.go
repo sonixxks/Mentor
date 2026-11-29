@@ -25,6 +25,7 @@ import (
 	"github.com/sonixxks/Mentor/backend/internal/profile"
 	"github.com/sonixxks/Mentor/backend/internal/profile/profilehttp"
 	"github.com/sonixxks/Mentor/backend/internal/requests"
+	"github.com/sonixxks/Mentor/backend/internal/tasks"
 	"github.com/sonixxks/Mentor/backend/internal/transport/rest"
 	"github.com/sonixxks/Mentor/backend/internal/transport/rest/middleware"
 	"github.com/sonixxks/Mentor/backend/internal/transport/rest/statusroutes"
@@ -136,6 +137,7 @@ func Run(ctx context.Context, lg *slog.Logger, cfg *config.Config) error {
 		curator.NewHandler(curatorService, authMiddleware, lg),
 		chat.NewHandler(chatService, authMiddleware, lg),
 		workspaces.NewHandler(workspaces.NewRepository(pool), authMiddleware, lg),
+		tasks.NewHandler(tasks.NewService(tasks.NewRepository(transactionManager)), authMiddleware, lg),
 	)
 
 	//router

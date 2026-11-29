@@ -1264,6 +1264,12 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '409':
+          description: Задача в статусе on_review или completed (INVALID_TRANSITION)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '404':
           $ref: '#/components/responses/NotFound'
     delete:
@@ -1283,6 +1289,12 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '409':
+          description: Задача в статусе on_review или completed (INVALID_TRANSITION)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '404':
           $ref: '#/components/responses/NotFound'
   /tasks/{taskId}/status:
@@ -1318,6 +1330,8 @@ paths:
                 artifacts_url:
                   type: string
                   format: uri
+                  maxLength: 255
+                  description: Ссылка HTTP(S) при отправке задачи на проверку.
                 mentor_comment:
                   type: string
       responses:
