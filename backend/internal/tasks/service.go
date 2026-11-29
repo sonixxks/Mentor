@@ -13,9 +13,30 @@ import (
 	"github.com/sonixxks/Mentor/backend/internal/user"
 )
 
-type Service struct{ repo *Repository }
+type Repository interface {
+	list(ctx context.Context, workspace, actor uuid.UUID) ([]task, error)
+	create(ctx context.Context, workspace, mentor uuid.UUID, in taskInput) (task, error)
+	state(ctx context.Context, id uuid.UUID, lock bool) (taskState, error)
+	update(ctx context.Context, id uuid.UUID, in taskInput) (task, error)
+	remove(ctx context.Context, id uuid.UUID) error
+	changeStatus(ctx context.Context, id uuid.UUID, in statusInput) (task, error)
+	comments(ctx context.Context, id uuid.UUID) ([]comment, error)
+	addComment(ctx context.Context, id, author uuid.UUID, text string) (comment, error)
+	notify(ctx context.Context, notice notifications.Notification) error
+}
 
-func NewService(repo *Repository) *Service { return &Service{repo: repo} }
+type TransactionManager interface {
+	ExecuteInTransaction(context.Context, func(context.Context) error) error
+}
+
+type Service struct {
+	repo Repository
+	tx   TransactionManager
+}
+
+func NewService(repo Repository, tx TransactionManager) *Service {
+	return &Service{repo: repo, tx: tx}
+}
 
 type statusInput struct {
 	Status        string  `json:"status"`
@@ -44,7 +65,7 @@ func (s *Service) create(ctx context.Context, id uuid.UUID, actor authctx.Princi
 }
 
 func (s *Service) withEditable(ctx context.Context, id uuid.UUID, actor authctx.Principal, edit func(context.Context) error) error {
-	return s.repo.tx.ExecuteInTransaction(ctx, func(ctx context.Context) error {
+	return s.tx.ExecuteInTransaction(ctx, func(ctx context.Context) error {
 		state, err := s.repo.state(ctx, id, true)
 		if err != nil {
 			return err
@@ -113,7 +134,7 @@ func (s *Service) changeStatus(ctx context.Context, id uuid.UUID, actor authctx.
 		return task{}, err
 	}
 	var updated task
-	err := s.repo.tx.ExecuteInTransaction(ctx, func(ctx context.Context) error {
+	err := s.tx.ExecuteInTransaction(ctx, func(ctx context.Context) error {
 		state, err := s.repo.state(ctx, id, true)
 		if err != nil {
 			return err
@@ -140,7 +161,7 @@ func (s *Service) changeStatus(ctx context.Context, id uuid.UUID, actor authctx.
 		default:
 			return nil
 		}
-		return notifications.Insert(ctx, s.repo.tx.Executor(ctx), n)
+		return s.repo.notify(ctx, n)
 	})
 	return updated, err
 }
@@ -162,7 +183,7 @@ func (s *Service) addComment(ctx context.Context, id uuid.UUID, actor authctx.Pr
 		return comment{}, invalidInput("длина комментария должна быть от 1 до 2000 символов")
 	}
 	var c comment
-	err := s.repo.tx.ExecuteInTransaction(ctx, func(ctx context.Context) error {
+	err := s.tx.ExecuteInTransaction(ctx, func(ctx context.Context) error {
 		state, err := s.repo.state(ctx, id, true)
 		if err != nil {
 			return err
