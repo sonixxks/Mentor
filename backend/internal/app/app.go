@@ -154,6 +154,7 @@ func newRouter(pool *pgxpool.Pool, lg *slog.Logger, cfg *config.Config) (*http.S
 	catalogService := catalog.NewService(catalogRepo, matcher)
 	curatorService := curator.NewService(curatorRepo)
 	chatService := chat.NewService(chatRepo)
+	workspaceService := workspaces.NewService(workspaceRepo)
 	taskService := tasks.NewService(taskRepo, transactionManager)
 
 	// HTTP-обработчики
@@ -167,7 +168,7 @@ func newRouter(pool *pgxpool.Pool, lg *slog.Logger, cfg *config.Config) (*http.S
 		catalog.NewHandler(catalogService, authMiddleware, lg),
 		curator.NewHandler(curatorService, authMiddleware, lg),
 		chat.NewHandler(chatService, authMiddleware, lg),
-		workspaces.NewHandler(workspaceRepo, authMiddleware, lg),
+		workspaces.NewHandler(workspaceService, authMiddleware, lg),
 		tasks.NewHandler(taskService, authMiddleware, lg),
 	}
 

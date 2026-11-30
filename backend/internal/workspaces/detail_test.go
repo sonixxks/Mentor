@@ -40,7 +40,7 @@ func TestWorkspaceDetailHTTP(t *testing.T) {
 		t.Fatal(err)
 	}
 	mux := http.NewServeMux()
-	NewHandler(NewRepository(pool), middleware.NewAuth(tokens), slog.Default()).Register(mux)
+	NewHandler(NewService(NewRepository(pool)), middleware.NewAuth(tokens), slog.Default()).Register(mux)
 	get := func(id string, caller uuid.UUID, role user.Role, status int) Detail {
 		t.Helper()
 		req := httptest.NewRequest(http.MethodGet, "/workspaces/"+id, nil)
