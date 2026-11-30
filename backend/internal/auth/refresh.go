@@ -26,8 +26,9 @@ func (s *RefreshTokenSettings) TTL(rememberMe bool) time.Duration {
 }
 
 type RefreshSession struct {
-	UserID     uuid.UUID
-	RememberMe bool
+	PasswordChangedAt *time.Time
+	UserID            uuid.UUID
+	RememberMe        bool
 }
 
 func generateRefreshToken() string {

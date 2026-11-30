@@ -124,6 +124,8 @@ func newRouter(pool *pgxpool.Pool, lg *slog.Logger, cfg *config.Config) (*http.S
 	matcher := matching.NewRepository(pool)
 
 	// Сервисы
+	refreshTokens := memory.NewRefreshTokenStore()
+	passwordService := account.NewPasswordService(userRepo, hasher, refreshTokens, transactionManager)
 	authService := auth.NewService(auth.ServiceDeps{
 		Users:          userRepo,
 		Profiles:       profileRepo,
@@ -131,7 +133,7 @@ func newRouter(pool *pgxpool.Pool, lg *slog.Logger, cfg *config.Config) (*http.S
 		Tokens:         tokenManager,
 		Hasher:         hasher,
 		Codes:          auth.RandomCodeGenerator{},
-		RefreshTokens:  memory.NewRefreshTokenStore(),
+		RefreshTokens:  refreshTokens,
 		Registrations:  memory.NewRegistrationStore(),
 		ResendLimiter:  memory.NewResendLimiter(),
 		PasswordResets: memory.NewPasswordResetStore(),
@@ -162,7 +164,7 @@ func newRouter(pool *pgxpool.Pool, lg *slog.Logger, cfg *config.Config) (*http.S
 	authMiddleware := middleware.NewAuth(tokenManager)
 	handlers := []rest.ServiceHandler{
 		auth.NewHandler(validate, lg, authService),
-		account.NewHandler(userRepo, authMiddleware, lg),
+		account.NewHandler(userRepo, passwordService, authMiddleware, lg),
 		profilehttp.NewHandler(profileService, authMiddleware, lg),
 		requests.NewHandler(requestService, authMiddleware, lg),
 		catalog.NewHandler(catalogService, authMiddleware, lg),

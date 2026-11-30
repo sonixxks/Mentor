@@ -22,5 +22,10 @@ func (s *Service) Refresh(ctx context.Context, req RefreshRequest) (TokenPair, e
 	if err != nil {
 		return TokenPair{}, fmt.Errorf("find user: %w", err)
 	}
+	// Ротация могла начаться одновременно со сменой пароля.
+	changed := rec.User.PasswordChangedAt
+	if changed != nil && (session.PasswordChangedAt == nil || !changed.Equal(*session.PasswordChangedAt)) {
+		return TokenPair{}, ErrRefreshTokenNotFound
+	}
 	return s.issueTokenPair(ctx, rec.User, session.RememberMe)
 }

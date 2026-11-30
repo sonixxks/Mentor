@@ -72,3 +72,10 @@ func (r *Repository) ExistsByEmail(ctx context.Context, email string) (bool, err
 	err := r.transactions.Executor(ctx).QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM users WHERE email=$1)`, email).Scan(&exists)
 	return exists, err
 }
+
+// ReplacePassword обновляет пароль только если проверенный хэш всё ещё актуален.
+func (r *Repository) ReplacePassword(ctx context.Context, id uuid.UUID, expected *string, hash string) (bool, error) {
+	tag, err := r.transactions.Executor(ctx).Exec(ctx, `UPDATE users SET password_hash=$3,password_changed_at=clock_timestamp()
+ WHERE id=$1 AND password_hash IS NOT DISTINCT FROM $2`, id, expected, hash)
+	return tag.RowsAffected() == 1, err
+}
