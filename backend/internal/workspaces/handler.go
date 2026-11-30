@@ -7,33 +7,30 @@ import (
 	"net/http"
 
 	"github.com/google/uuid"
+	"github.com/sonixxks/Mentor/backend/internal/platform/authctx"
 	"github.com/sonixxks/Mentor/backend/internal/transport/rest/httpx"
 	"github.com/sonixxks/Mentor/backend/internal/transport/rest/middleware"
 	"github.com/sonixxks/Mentor/backend/internal/user"
 )
 
-type Lister interface {
-	List(ctx context.Context, userID uuid.UUID, role user.Role, limit, offset int) ([]Summary, int, error)
+type WorkspaceService interface {
+	Get(ctx context.Context, actor authctx.Principal, id uuid.UUID) (Detail, error)
+	List(ctx context.Context, actor authctx.Principal, limit, offset int) ([]Summary, int, error)
 }
 
 type Handler struct {
-	repo Lister
-	auth *middleware.Auth
-	log  *slog.Logger
+	service WorkspaceService
+	auth    *middleware.Auth
+	log     *slog.Logger
 }
 
-func NewHandler(repo Lister, auth *middleware.Auth, log *slog.Logger) *Handler {
-	return &Handler{repo: repo, auth: auth, log: log}
+func NewHandler(service WorkspaceService, auth *middleware.Auth, log *slog.Logger) *Handler {
+	return &Handler{service: service, auth: auth, log: log}
 }
 
 func (h *Handler) Register(mux *http.ServeMux) {
+	mux.Handle("GET /workspaces/{id}", h.auth.Require(h.detail, user.Student, user.Mentor))
 	mux.Handle("GET /workspaces", h.auth.Require(h.list, user.Student, user.Mentor))
-}
-
-type pageJSON struct {
-	Total int       `json:"total"`
-	Page  int       `json:"page"`
-	Items []Summary `json:"items"`
 }
 
 func (h *Handler) list(w http.ResponseWriter, r *http.Request) {
@@ -44,19 +41,37 @@ func (h *Handler) list(w http.ResponseWriter, r *http.Request) {
 	}
 
 	p, _ := middleware.PrincipalFrom(r.Context())
-	list, total, err := h.repo.List(r.Context(), p.UserID, p.Role, page.Limit, page.Offset())
-	switch {
-	case errors.Is(err, ErrForbidden):
-		httpx.SendError(w, http.StatusForbidden, httpx.ErrorResponse{ErrorCode: httpx.ErrForbidden, Message: err.Error()})
+	list, total, err := h.service.List(r.Context(), p, page.Limit, page.Offset())
+	if err != nil {
+		h.writeError(r.Context(), w, err)
 		return
-	case err != nil:
-		h.log.Error("list workspaces", "error", err)
-		httpx.SendInternalError(w)
-		return
-	}
-
-	if list == nil {
-		list = []Summary{}
 	}
 	httpx.SendJSON(w, http.StatusOK, pageJSON{Total: total, Page: page.Number, Items: list})
+}
+
+func (h *Handler) detail(w http.ResponseWriter, r *http.Request) {
+	id, err := httpx.PathUUID(r, "id")
+	if err != nil {
+		httpx.SendBadRequest(w, httpx.MsgValidation, err.Error())
+		return
+	}
+	p, _ := middleware.PrincipalFrom(r.Context())
+	detail, err := h.service.Get(r.Context(), p, id)
+	if err != nil {
+		h.writeError(r.Context(), w, err)
+		return
+	}
+	httpx.SendJSON(w, http.StatusOK, detail)
+}
+
+func (h *Handler) writeError(ctx context.Context, w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, ErrForbidden):
+		httpx.SendError(w, http.StatusForbidden, httpx.ErrorResponse{ErrorCode: httpx.ErrForbidden, Message: ErrForbidden.Error()})
+	case errors.Is(err, ErrNotFound):
+		httpx.SendError(w, http.StatusNotFound, httpx.ErrorResponse{ErrorCode: httpx.ErrNotFound, Message: ErrNotFound.Error()})
+	default:
+		h.log.ErrorContext(ctx, "workspace request failed", "error", err)
+		httpx.SendInternalError(w)
+	}
 }

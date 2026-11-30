@@ -134,9 +134,7 @@ func (h *Handler) handleComments(w http.ResponseWriter, r *http.Request) {
 		httpx.SendJSON(w, http.StatusOK, comments)
 		return
 	}
-	var body struct {
-		Text string `json:"text"`
-	}
+	var body createCommentRequest
 	if !httpx.ReadBodyWithLimit(w, r, &body) {
 		return
 	}

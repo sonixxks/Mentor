@@ -11,6 +11,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/sonixxks/Mentor/backend/internal/auth"
+	"github.com/sonixxks/Mentor/backend/internal/platform/authctx"
 	"github.com/sonixxks/Mentor/backend/internal/platform/postgres"
 	"github.com/sonixxks/Mentor/backend/internal/platform/postgres/pgtest"
 	"github.com/sonixxks/Mentor/backend/internal/transport/rest/middleware"
@@ -98,10 +99,10 @@ func TestTasksHTTP(t *testing.T) {
 	}
 
 	call("POST", path, owner, input, 201)
-	workspaceRepo := workspaces.NewRepository(pool)
+	workspaceService := workspaces.NewService(workspaces.NewRepository(pool))
 	assertProgress := func(want int) {
 		t.Helper()
-		pairs, _, err := workspaceRepo.List(t.Context(), student, user.Student, 10, 0)
+		pairs, _, err := workspaceService.List(t.Context(), authctx.Principal{UserID: student, Role: user.Student}, 10, 0)
 		if err != nil || len(pairs) != 1 || pairs[0].ProgressPercent != want {
 			t.Fatalf("progress want %d: %+v, %v", want, pairs, err)
 		}

@@ -43,7 +43,7 @@ TEST_DATABASE_URL=postgres://user:pass@127.0.0.1:5432/mentor_test?sslmode=disabl
 | `internal/auth` | регистрация с кодом из письма, вход, refresh-токены, восстановление пароля | `/auth/register`, `/auth/verify-email`, `/auth/resend-code`, `/auth/login`, `/auth/refresh`, `/auth/password/*` |
 | `internal/account` | данные аккаунта | `GET /users/me` |
 | `internal/profile` | профиль: создание при регистрации, анкета по шагам с проверками по ролям, материалы для верификации (ручки — в `profile/profilehttp`) | `GET/PATCH /profiles/me`, `POST /profiles/me/verification-assets`, `DELETE /profiles/me/verification-assets/{assetId}` |
-| `internal/workspaces` | список пар пользователя (для чата) | `GET /workspaces` |
+| `internal/workspaces` | список пар пользователя и дашборд пары | `GET /workspaces`, `GET /workspaces/{id}` |
 | `internal/matching` | процент совместимости по формуле из контракта | — (используют каталог и заявки) |
 | `internal/requests` | заявки на менторство: матрица статусов v1.2, лимиты, создание пары | `POST /requests`, `GET /requests/my`, `PATCH /requests/{id}/status`, `GET/POST /curator/requests` |
 | `internal/catalog` | каталог наставников с фильтрами, карточка, отзывы, словарь навыков | `GET /mentors`, `GET /mentors/{id}`, `GET /mentors/{id}/reviews`, `GET /skills` |
