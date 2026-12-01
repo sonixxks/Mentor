@@ -1,0 +1,1 @@
+export { CuratorVerifyPage } from './CuratorVerifyPage'

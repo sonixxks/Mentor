@@ -20,6 +20,7 @@ import { MentorDashboard } from '../pages/mentor/MentorDashboard'
 import { MentorStudentPage, MentorStudentsIndex } from '../pages/mentor/MentorStudentPage'
 import { ChatPage } from '../pages/chat/ChatPage'
 import { CuratorPairsPage } from '../pages/curator/CuratorPairsPage'
+import { CuratorVerifyPage } from '../pages/curator/CuratorVerifyPage'
 
 function RequireGuest() {
   const token = getToken()
@@ -113,6 +114,7 @@ export const router = createBrowserRouter([
         element: <CabinetLayout />,
         children: [
           { path: '/curator', element: <CuratorPairsPage /> },
+          { path: '/curator/verify', element: <CuratorVerifyPage /> },
           { path: '/curator/*', element: <ComingSoonPage /> },
         ],
       },
