@@ -1,0 +1,1 @@
+export { CuratorMatchingPage } from './CuratorMatchingPage'
