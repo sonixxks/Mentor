@@ -22,6 +22,7 @@ import { ChatPage } from '../pages/chat/ChatPage'
 import { CuratorPairsPage } from '../pages/curator/CuratorPairsPage'
 import { CuratorVerifyPage } from '../pages/curator/CuratorVerifyPage'
 import { CuratorMatchingPage } from '../pages/curator/CuratorMatchingPage'
+import { FaqPage } from '../pages/FaqPage'
 
 function RequireGuest() {
   const token = getToken()
@@ -86,6 +87,7 @@ export const router = createBrowserRouter([
           { path: '/student/workspace', element: <WorkspacePage /> },
           { path: '/student/chat', element: <ChatPage /> },
           { path: '/student/chat/:id', element: <ChatPage /> },
+          { path: '/student/faq', element: <FaqPage /> },
           { path: '/student/*', element: <ComingSoonPage /> },
         ],
       },
@@ -103,6 +105,7 @@ export const router = createBrowserRouter([
           { path: '/mentor/students/:id', element: <MentorStudentPage /> },
           { path: '/mentor/chat', element: <ChatPage /> },
           { path: '/mentor/chat/:id', element: <ChatPage /> },
+          { path: '/mentor/faq', element: <FaqPage /> },
           { path: '/mentor/*', element: <ComingSoonPage /> },
         ],
       },

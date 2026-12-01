@@ -1,5 +1,6 @@
 import {
   Calendar,
+  CircleHelp,
   Inbox,
   LayoutGrid,
   MessageCircle,
@@ -29,6 +30,7 @@ const STUDENT: NavItem[] = [
   { to: '/student/workspace', label: 'Пространство', short: 'Задачи', icon: LayoutGrid, tab: true },
   { to: '/student/calendar', label: 'Календарь', icon: Calendar },
   { to: '/student/chat', label: 'Чат', icon: MessageCircle, tab: true },
+  { to: '/student/faq', label: 'Вопросы и ответы', icon: CircleHelp },
 ]
 
 const MENTOR: NavItem[] = [
@@ -38,6 +40,7 @@ const MENTOR: NavItem[] = [
   { to: '/mentor/calendar', label: 'Календарь', icon: Calendar },
   { to: '/mentor/chat', label: 'Чат', icon: MessageCircle, tab: true },
   { to: '/mentor/profile', label: 'Профиль', icon: User, tab: true },
+  { to: '/mentor/faq', label: 'Вопросы и ответы', icon: CircleHelp },
 ]
 
 const CURATOR: NavItem[] = [
