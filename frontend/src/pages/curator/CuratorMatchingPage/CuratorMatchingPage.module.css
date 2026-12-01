@@ -1,0 +1,320 @@
+.page {
+  padding: var(--space-32);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+.notice {
+  margin: 0;
+  padding: var(--space-12) var(--space-16);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  border-radius: var(--radius-field);
+  background: var(--color-accent-selected-bg);
+  color: var(--color-text-accent);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.state {
+  margin: 0;
+  padding: var(--space-48) var(--space-24);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-12);
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.state p {
+  margin: 0;
+}
+
+.stateTitle {
+  font: 400 24px/30px var(--font-display);
+  color: var(--color-text-primary);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  gap: var(--space-24);
+  align-items: start;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.listTitle {
+  margin: 0 0 var(--space-4);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.item {
+  width: 100%;
+  padding: var(--space-16) var(--space-20);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-card);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.item:hover {
+  border-color: var(--color-border-stronger);
+}
+
+.itemActive,
+.itemActive:hover {
+  border-color: var(--color-accent-primary);
+}
+
+.item:focus-visible,
+.candidate:focus-visible {
+  outline: 2px solid var(--color-accent-light);
+  outline-offset: 3px;
+}
+
+.itemInfo {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.itemName {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.detail {
+  padding: var(--space-32);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-card);
+}
+
+.student {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.studentHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.studentInfo {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.studentName {
+  margin: 0;
+  font: 400 28px/34px var(--font-display);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.label {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.block {
+  padding-top: var(--space-24);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  border-top: 1px solid var(--color-border-default);
+}
+
+.blockHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-12);
+  flex-wrap: wrap;
+}
+
+.blockTitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.inlineState {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  flex-wrap: wrap;
+}
+
+.emptyCandidates {
+  margin: 0;
+  padding: var(--space-16) var(--space-20);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-subtle);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-secondary);
+}
+
+.candidates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-12);
+}
+
+.candidate {
+  width: 100%;
+  padding: var(--space-16);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.candidate:hover {
+  border-color: var(--color-border-stronger);
+}
+
+.candidateActive,
+.candidateActive:hover {
+  border-color: var(--color-accent-primary);
+  background: var(--color-accent-selected-bg);
+}
+
+.candidateInfo {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.candidateName {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.match {
+  padding: 4px 10px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-primary-bg);
+  color: var(--color-text-accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.proposeRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  flex-wrap: wrap;
+}
+
+.proposeRow .muted {
+  min-width: 200px;
+  flex: 1;
+}
+
+.rejectBlock {
+  padding-top: var(--space-24);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-16);
+  border-top: 1px solid var(--color-border-default);
+}
+
+.rejectBlock > div {
+  width: 100%;
+}
+
+.secondary {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-secondary);
+}
+
+.muted {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-muted);
+}
+
+.error {
+  margin: 0;
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-field);
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+@media (max-width: 1023px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .page {
+    padding: var(--space-20) var(--space-16);
+  }
+
+  .detail {
+    padding: var(--space-20);
+  }
+
+  .candidates {
+    grid-template-columns: 1fr;
+  }
+
+  .proposeRow > button,
+  .rejectBlock > button {
+    width: 100%;
+  }
+}

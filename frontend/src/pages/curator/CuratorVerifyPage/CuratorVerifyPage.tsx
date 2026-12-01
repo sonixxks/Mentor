@@ -19,7 +19,7 @@ const DONE_TEXT: Record<VerifyAction, string> = {
   reject: 'проверка отклонена, наставник получит комментарий',
 }
 
-function runAction({ profile, action, comment }: Variables) {
+function runAction({ profile, action, comment }: Variables): Promise<unknown> {
   if (action === 'verify') return setVerification(profile.id, 'verified')
   if (action === 'reject') return setVerification(profile.id, 'rejected', comment)
   return requestDocuments(profile.id, comment)
