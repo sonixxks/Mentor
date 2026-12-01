@@ -16,7 +16,7 @@ const ERROR_TEXT: Record<string, string> = {
     'У тебя уже 3 активные заявки — это максимум. Дождись ответа или отмени одну в «Моих заявках».',
   DUPLICATE_REQUEST: 'Заявка этому наставнику уже отправлена. Её статус — в «Моих заявках».',
   REVIEW_EXISTS: 'Отзыв об этой встрече уже оставлен.',
-  INVALID_TRANSITION: 'Статус заявки уже изменился. Обнови страницу.',
+  INVALID_TRANSITION: 'Статус уже изменился. Обнови страницу.',
 }
 
 export function errorMessage(error: unknown, fallback = 'Не получилось. Попробуй ещё раз.') {
