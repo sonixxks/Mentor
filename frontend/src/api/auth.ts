@@ -1,4 +1,3 @@
-
 import { apiFetch } from './client'
 import type { PublicRole, Role } from '../types'
 
@@ -97,5 +96,12 @@ export function resetPassword(email: string, code: string, newPassword: string) 
       code,
       new_password: newPassword,
     }),
+  })
+}
+
+export function acceptInvitation(token: string, newPassword: string) {
+  return apiFetch<TokenResponse>('/auth/invitation/accept', {
+    method: 'POST',
+    body: JSON.stringify({ token, new_password: newPassword }),
   })
 }

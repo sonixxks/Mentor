@@ -23,6 +23,7 @@ import { CuratorPairsPage } from '../pages/curator/CuratorPairsPage'
 import { CuratorVerifyPage } from '../pages/curator/CuratorVerifyPage'
 import { CuratorMatchingPage } from '../pages/curator/CuratorMatchingPage'
 import { FaqPage } from '../pages/FaqPage'
+import { InvitationPage } from '../pages/auth/InvitationPage'
 
 function RequireGuest() {
   const token = getToken()
@@ -62,6 +63,7 @@ export const router = createBrowserRouter([
     children: [
       { path: '/verify-email', element: <VerifyEmailPage /> },
       { path: '/reset-password', element: <ResetPasswordPage /> },
+      { path: '/invitation', element: <InvitationPage /> },
     ],
   },
 

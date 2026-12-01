@@ -4,7 +4,7 @@ import type { WorkspaceStatus } from '../../api/workspaces'
 import { curatorStore, saveCurator } from '../data/curator'
 import type { MockPair } from '../data/curator'
 import { MENTORS } from '../data/mentors'
-import { API, currentUser, error, unauthorized } from '../db'
+import { API, currentUser, error, save, tokensFor, unauthorized, users } from '../db'
 
 const DAY = 24 * 60 * 60 * 1000
 const SEVERITY_ORDER: Record<Severity, number> = { red: 0, yellow: 1, green: 2 }
@@ -49,6 +49,23 @@ function findProfile(id: string) {
 }
 
 export const curatorHandlers = [
+  http.post(`${API}/auth/invitation/accept`, async ({ request }) => {
+    const body = (await request.json()) as { token?: string; new_password?: string }
+    if (!body.token || body.token === 'expired') {
+      return error(400, 'INVALID_TOKEN', 'Приглашение недействительно')
+    }
+    if (!body.new_password || body.new_password.length < 8) {
+      return error(400, 'VALIDATION_ERROR', 'Пароль слишком короткий')
+    }
+
+    const curator = users.find((user) => user.role === 'curator')
+    if (!curator) return error(400, 'INVALID_TOKEN', 'Приглашение недействительно')
+
+    curator.password = body.new_password
+    save()
+    return HttpResponse.json(tokensFor(curator))
+  }),
+
   http.get(`${API}/curator/workspaces`, ({ request }) => {
     const denied = guard(request)
     if (denied) return denied
