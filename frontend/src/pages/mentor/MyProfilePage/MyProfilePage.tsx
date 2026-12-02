@@ -3,6 +3,7 @@ import { Minus, Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import { updateMyProfile } from '../../../api/profiles'
 import type { ProfileResponse } from '../../../api/profiles'
+import { EmailModal } from '../../../components/EmailModal'
 import { PasswordModal } from '../../../components/PasswordModal'
 import { Avatar } from '../../../components/ui/Avatar'
 import { Button } from '../../../components/ui/Button'
@@ -74,6 +75,7 @@ function ProfileEditor({ profile }: { profile: ProfileResponse }) {
   const [form, setForm] = useState<ProfileForm>(() => toForm(profile))
   const [formError, setFormError] = useState('')
   const [passwordOpen, setPasswordOpen] = useState(false)
+  const [emailOpen, setEmailOpen] = useState(false)
 
   const save = useMutation({
     mutationFn: () => updateMyProfile(toPayload(form, profile)),
@@ -268,6 +270,12 @@ function ProfileEditor({ profile }: { profile: ProfileResponse }) {
           <section className={styles.card}>
             <h2 className={styles.cardTitle}>Безопасность</h2>
             <div className={styles.between}>
+              <span className={styles.secondary}>Почта: {me.data?.email ?? '…'}</span>
+              <Button variant="secondary" size="md" onClick={() => setEmailOpen(true)}>
+                Сменить почту
+              </Button>
+            </div>
+            <div className={styles.between}>
               <span className={styles.secondary}>
                 {changedAt
                   ? `Пароль изменён ${formatDate(changedAt)}`
@@ -386,6 +394,9 @@ function ProfileEditor({ profile }: { profile: ProfileResponse }) {
       </div>
 
       {passwordOpen ? <PasswordModal onClose={() => setPasswordOpen(false)} /> : null}
+      {emailOpen ? (
+        <EmailModal currentEmail={me.data?.email} onClose={() => setEmailOpen(false)} />
+      ) : null}
     </div>
   )
 }

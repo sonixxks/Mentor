@@ -112,3 +112,17 @@ export function changePassword(currentPassword: string, newPassword: string) {
     body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
   })
 }
+
+export function requestEmailChange(newEmail: string, password: string) {
+  return apiFetch<CodeSentResponse>('/users/me/email/change-request', {
+    method: 'POST',
+    body: JSON.stringify({ new_email: newEmail, password }),
+  })
+}
+
+export function confirmEmailChange(newEmail: string, code: string) {
+  return apiFetch<UserMeResponse>('/users/me/email/confirm', {
+    method: 'POST',
+    body: JSON.stringify({ new_email: newEmail, code }),
+  })
+}

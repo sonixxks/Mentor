@@ -3,6 +3,7 @@ import { Lock } from 'lucide-react'
 import { useState } from 'react'
 import { updateMyProfile } from '../../../api/profiles'
 import type { NotificationPreferences, ProfileResponse } from '../../../api/profiles'
+import { EmailModal } from '../../../components/EmailModal'
 import { PasswordModal } from '../../../components/PasswordModal'
 import { Avatar } from '../../../components/ui/Avatar'
 import { Button } from '../../../components/ui/Button'
@@ -29,6 +30,7 @@ function Profile({ profile }: { profile: ProfileResponse }) {
   const me = useMe()
   const [editing, setEditing] = useState<number | null>(null)
   const [passwordOpen, setPasswordOpen] = useState(false)
+  const [emailOpen, setEmailOpen] = useState(false)
 
   const prefs = profile.notification_preferences ?? {}
   const name = [profile.first_name, profile.last_name].filter(Boolean).join(' ')
@@ -99,6 +101,9 @@ function Profile({ profile }: { profile: ProfileResponse }) {
               <span className={styles.muted}>Почта</span>
               <span>{me.data?.email ?? '…'}</span>
             </div>
+            <button type="button" className={styles.link} onClick={() => setEmailOpen(true)}>
+              Изменить
+            </button>
           </div>
           <div className={styles.accountRow}>
             <div className={styles.accountInfo}>
@@ -137,6 +142,9 @@ function Profile({ profile }: { profile: ProfileResponse }) {
         <EditStepModal step={editing} profile={profile} onClose={() => setEditing(null)} />
       ) : null}
       {passwordOpen ? <PasswordModal onClose={() => setPasswordOpen(false)} /> : null}
+      {emailOpen ? (
+        <EmailModal currentEmail={me.data?.email} onClose={() => setEmailOpen(false)} />
+      ) : null}
     </div>
   )
 }
