@@ -29,6 +29,7 @@ import { ProgramsPage } from '../pages/mentor/ProgramsPage'
 import { StudentProfilePage } from '../pages/student/StudentProfilePage'
 import { LandingPage } from '../pages/LandingPage'
 import { CalendarPage } from '../pages/calendar/CalendarPage'
+import { ComparePage } from '../pages/student/ComparePage'
 
 function RequireGuest() {
   const token = getToken()
@@ -89,6 +90,11 @@ export const router = createBrowserRouter([
             path: '/student/mentors/:id',
             element: <MentorProfilePage />,
             handle: { title: 'Профиль наставника', back: true },
+          },
+          {
+            path: '/student/compare',
+            element: <ComparePage />,
+            handle: { title: 'Сравнение наставников', back: true },
           },
           { path: '/student/requests', element: <StudentRequestsPage /> },
           { path: '/student/workspace', element: <WorkspacePage /> },
