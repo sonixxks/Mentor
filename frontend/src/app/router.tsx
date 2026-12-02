@@ -30,6 +30,7 @@ import { StudentProfilePage } from '../pages/student/StudentProfilePage'
 import { LandingPage } from '../pages/LandingPage'
 import { CalendarPage } from '../pages/calendar/CalendarPage'
 import { ComparePage } from '../pages/student/ComparePage'
+import { NotificationsPage } from '../pages/NotificationsPage'
 
 function RequireGuest() {
   const token = getToken()
@@ -99,6 +100,11 @@ export const router = createBrowserRouter([
           { path: '/student/requests', element: <StudentRequestsPage /> },
           { path: '/student/workspace', element: <WorkspacePage /> },
           { path: '/student/calendar', element: <CalendarPage /> },
+          {
+            path: '/student/notifications',
+            element: <NotificationsPage />,
+            handle: { title: 'Уведомления' },
+          },
           { path: '/student/chat', element: <ChatPage /> },
           { path: '/student/chat/:id', element: <ChatPage /> },
           { path: '/student/faq', element: <FaqPage /> },
@@ -123,6 +129,11 @@ export const router = createBrowserRouter([
           { path: '/mentor/students', element: <MentorStudentsIndex /> },
           { path: '/mentor/students/:id', element: <MentorStudentPage /> },
           { path: '/mentor/calendar', element: <CalendarPage /> },
+          {
+            path: '/mentor/notifications',
+            element: <NotificationsPage />,
+            handle: { title: 'Уведомления' },
+          },
           { path: '/mentor/chat', element: <ChatPage /> },
           { path: '/mentor/chat/:id', element: <ChatPage /> },
           { path: '/mentor/faq', element: <FaqPage /> },

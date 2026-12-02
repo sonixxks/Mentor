@@ -45,7 +45,14 @@ export function CabinetLayout() {
         extra={role === 'student' ? <CuratorHelpCard /> : null}
       />
       <div className={styles.content}>
-        <TopBar title={title} fullName={fullName} onBack={handle?.back ? goBack : undefined} />
+        <TopBar
+          title={title}
+          fullName={fullName}
+          onBack={handle?.back ? goBack : undefined}
+          notificationsTo={
+            role === 'student' || role === 'mentor' ? `/${role}/notifications` : undefined
+          }
+        />
         <main className={styles.main}>
           <Outlet />
         </main>
