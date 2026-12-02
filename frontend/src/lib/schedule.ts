@@ -10,7 +10,6 @@ const DAYS = [
   ['sun', 'Вс'],
 ] as const
 
-/** [19, 20, 22] → «19–21, 22–23» */
 function toRanges(hours: number[]) {
   const sorted = [...hours].sort((a, b) => a - b)
   const ranges: string[] = []
@@ -24,7 +23,6 @@ function toRanges(hours: number[]) {
   return ranges.join(', ')
 }
 
-/** { tue: [19, 20], thu: [19, 20], sat: [10, 11] } → «Вт, Чт 19–21 · Сб 10–12» */
 export function summarizeSlots(slots?: AvailabilitySlots) {
   if (!slots) return ''
   const groups = new Map<string, string[]>()

@@ -50,13 +50,10 @@ export function LoginPage() {
         remember_me: remember,
       })
 
-      // Сначала сохраняем токены, чтобы следующий запрос прошёл с авторизацией.
       updateTokens(tokens.access_token, tokens.refresh_token)
 
-      // Получаем роль пользователя с сервера.
       const account = await getMyAccount()
 
-      // Сохраняем сессию вместе с подтверждённой ролью.
       saveSession(tokens.access_token, tokens.refresh_token, account.role)
 
       navigate(await pathAfterLogin(account.role), { replace: true })
@@ -136,8 +133,6 @@ export function LoginPage() {
           {isLoading ? 'Входим...' : 'Войти'}
         </Button>
       </form>
-
-      {/* TODO: вход через Яндекс ID (POST /auth/yandex) */}
 
       <p className={styles.note}>
         Аккаунты кураторов создаёт администратор. Если вы куратор, используйте выданные данные для

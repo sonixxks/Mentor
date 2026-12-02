@@ -10,7 +10,6 @@ import styles from './Sidebar.module.css'
 type SidebarProps = {
   items: NavItem[]
   onLogout: () => void
-  /** Блок над кнопкой «Выйти», например карточка «Не можешь выбрать?» */
   extra?: ReactNode
 }
 

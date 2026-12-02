@@ -18,7 +18,6 @@
   margin: 0;
 }
 
-/* Заголовок */
 .heading {
   display: flex;
   align-items: center;
@@ -43,7 +42,6 @@
   gap: 10px;
 }
 
-/* Лучшее совпадение */
 .featured {
   display: grid;
   grid-template-columns: 214px minmax(250px, 1fr) 320px;
@@ -155,7 +153,6 @@
   background: var(--color-text-primary);
 }
 
-/* Остальные наставники */
 .mentorGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -175,7 +172,6 @@
   cursor: pointer;
 }
 
-/* Пустая подборка */
 .emptyState {
   display: flex;
   flex-direction: column;
@@ -337,7 +333,6 @@
   cursor: default;
 }
 
-/* Ноутбук */
 @media (max-width: 1279px) {
   .featured {
     grid-template-columns: 160px minmax(200px, 1fr);
@@ -369,7 +364,6 @@
   }
 }
 
-/* Телефон */
 @media (max-width: 767px) {
   .content {
     padding: var(--space-20) var(--space-16);

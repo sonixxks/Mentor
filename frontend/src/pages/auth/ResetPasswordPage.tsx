@@ -163,10 +163,8 @@ export function ResetPasswordPage() {
     try {
       const tokens = await resetPassword(email, code, password)
 
-      // Сохраняем новые токены перед запросом профиля.
       updateTokens(tokens.access_token, tokens.refresh_token)
 
-      // Получаем роль пользователя с сервера.
       const account = await getMyAccount()
 
       saveSession(tokens.access_token, tokens.refresh_token, account.role)
