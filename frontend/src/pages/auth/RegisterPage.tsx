@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Check, User, Users } from 'lucide-react'
 import { clsx } from 'clsx'
 import { Button } from '../../components/ui/Button'
@@ -39,7 +39,10 @@ const PROMO: Record<PublicRole, { title: string; text: string }> = {
 export function RegisterPage() {
   const navigate = useNavigate()
 
-  const [role, setRole] = useState<PublicRole>('student')
+  const [params] = useSearchParams()
+  const [role, setRole] = useState<PublicRole>(
+    params.get('role') === 'mentor' ? 'mentor' : 'student',
+  )
   const [lastName, setLastName] = useState('')
   const [firstName, setFirstName] = useState('')
   const [middleName, setMiddleName] = useState('')

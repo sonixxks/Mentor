@@ -11,12 +11,10 @@ type RegisterBody = {
   middle_name?: string
 }
 
-/** Регистрации, которые ждут код из письма */
 const pending = new Map<string, RegisterBody>()
 
 const codeSent = { expires_in_seconds: 600, resend_after_seconds: 60 }
 
-/** Код 000000 считаем неверным, чтобы проверять ошибки. Любой другой подходит */
 const isBadCode = (code: string) => code === '000000'
 
 export const authHandlers = [
@@ -77,8 +75,60 @@ export const authHandlers = [
       email: user.email,
       role: user.role,
       has_password: true,
-      password_changed_at: null,
+      password_changed_at: user.profile.password_changed_at ?? null,
     })
+  }),
+
+  http.post(`${API}/users/me/email/change-request`, async ({ request }) => {
+    const user = currentUser(request)
+    if (!user) return unauthorized()
+    const body = (await request.json()) as { new_email?: string; password?: string }
+    const email = body.new_email?.trim().toLowerCase() ?? ''
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return error(400, 'VALIDATION_ERROR', 'Некорректная почта')
+    }
+    if (body.password !== user.password) {
+      return error(400, 'VALIDATION_ERROR', 'неверный пароль')
+    }
+    if (users.some((item) => item.email === email)) {
+      return error(409, 'CONFLICT', 'Почта уже занята')
+    }
+    return HttpResponse.json(codeSent)
+  }),
+
+  http.post(`${API}/users/me/email/confirm`, async ({ request }) => {
+    const user = currentUser(request)
+    if (!user) return unauthorized()
+    const body = (await request.json()) as { new_email?: string; code?: string }
+    if (!body.new_email || !body.code || isBadCode(body.code)) {
+      return error(400, 'INVALID_CODE', 'Неверный код')
+    }
+    user.email = body.new_email.trim().toLowerCase()
+    save()
+    return HttpResponse.json({
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      has_password: true,
+      password_changed_at: user.profile.password_changed_at ?? null,
+    })
+  }),
+
+  http.post(`${API}/users/me/password`, async ({ request }) => {
+    const user = currentUser(request)
+    if (!user) return unauthorized()
+    const body = (await request.json()) as { current_password?: string; new_password?: string }
+    if (!body.current_password) return error(400, 'VALIDATION_ERROR', 'укажите текущий пароль')
+    if (body.current_password !== user.password) {
+      return error(400, 'VALIDATION_ERROR', 'неверный текущий пароль')
+    }
+    if (!body.new_password || body.new_password.length < 8) {
+      return error(400, 'VALIDATION_ERROR', 'новый пароль должен содержать не менее 8 символов')
+    }
+    user.password = body.new_password
+    user.profile.password_changed_at = new Date().toISOString()
+    save()
+    return new HttpResponse(null, { status: 204 })
   }),
 
   http.post(`${API}/auth/password/forgot`, () => HttpResponse.json(codeSent)),

@@ -12,6 +12,7 @@ import { Input } from '../../components/ui/Input'
 import { Select } from '../../components/ui/Select'
 import { Slider } from '../../components/ui/Slider'
 import { Tag } from '../../components/ui/Tag'
+import { useCompare } from '../../hooks/useCompare'
 import { useDebounce } from '../../hooks/useDebounce'
 import { useRequestedMentorIds } from '../../hooks/useRequestedMentorIds'
 import { useSkills } from '../../hooks/useSkills'
@@ -56,6 +57,7 @@ export function StudentCatalog() {
   const query = useDebounce(state.query)
   const skillsQuery = useSkills()
   const requested = useRequestedMentorIds()
+  const compare = useCompare()
 
   function update(patch: Partial<FiltersState>) {
     setState((prev) => ({ ...prev, ...patch }))
@@ -152,6 +154,9 @@ export function StudentCatalog() {
                     mentor={mentor}
                     requested={requested.has(mentor.id)}
                     onRequest={() => setRequestTo(mentor)}
+                    compared={compare.has(mentor.id)}
+                    compareDisabled={compare.full}
+                    onCompare={() => compare.toggle(mentor.id)}
                   />
                 ))}
               </div>
@@ -284,6 +289,22 @@ export function StudentCatalog() {
           <span className={styles.switch} aria-hidden="true" />
         </label>
       </aside>
+
+      {compare.ids.length > 0 ? (
+        <div className={styles.compareBar} role="region" aria-label="Сравнение">
+          <span className={styles.compareText}>Сравнение · {compare.ids.length} из 3</span>
+          <button type="button" className={styles.compareClear} onClick={compare.clear}>
+            Очистить
+          </button>
+          <Button
+            size="sm"
+            to="/student/compare"
+            className={compare.ids.length < 2 ? styles.compareWait : ''}
+          >
+            {compare.ids.length < 2 ? 'Выбери ещё одного' : 'Сравнить'}
+          </Button>
+        </div>
+      ) : null}
 
       {requestTo ? <RequestModal mentor={requestTo} onClose={() => setRequestTo(null)} /> : null}
     </div>

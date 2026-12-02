@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import { X } from 'lucide-react'
 import { useEffect, useId, useRef } from 'react'
 import type { ReactNode } from 'react'
@@ -7,9 +8,10 @@ type ModalProps = {
   title: string
   onClose: () => void
   children: ReactNode
+  wide?: boolean
 }
 
-export function Modal({ title, onClose, children }: ModalProps) {
+export function Modal({ title, onClose, children, wide = false }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -20,7 +22,7 @@ export function Modal({ title, onClose, children }: ModalProps) {
   return (
     <dialog
       ref={ref}
-      className={styles.dialog}
+      className={clsx(styles.dialog, wide ? styles.wide : '')}
       aria-labelledby={titleId}
       onClose={onClose}
       onClick={(e) => {

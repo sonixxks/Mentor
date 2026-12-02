@@ -1,0 +1,94 @@
+.markdown {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  color: var(--color-text-on-accent-soft);
+  font-size: 15px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+
+.markdown h2,
+.markdown h3,
+.markdown h4 {
+  margin: var(--space-8) 0 0;
+  color: var(--color-text-primary);
+  font-weight: 700;
+}
+
+.markdown h2 {
+  font-size: 20px;
+  line-height: 28px;
+}
+
+.markdown h3 {
+  font-size: 17px;
+  line-height: 24px;
+}
+
+.markdown h4 {
+  font-size: 15px;
+}
+
+.markdown > :first-child {
+  margin-top: 0;
+}
+
+.markdown p {
+  margin: 0;
+}
+
+.markdown ul,
+.markdown ol {
+  margin: 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.markdown strong {
+  color: var(--color-text-primary);
+}
+
+.markdown code {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--color-bg-subtle);
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+}
+
+.markdown a {
+  color: var(--color-accent-light);
+}
+
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.check input {
+  margin: 1px 0 0;
+  flex-shrink: 0;
+}
+
+.done {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}

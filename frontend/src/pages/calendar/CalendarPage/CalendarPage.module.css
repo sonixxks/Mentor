@@ -1,0 +1,491 @@
+.page {
+  padding: var(--space-20) var(--space-32) var(--space-32);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  flex-wrap: wrap;
+}
+
+.weekNav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.round {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.round:hover {
+  border-color: var(--color-border-stronger);
+}
+
+.weekTitle {
+  min-width: 220px;
+  padding: 0 var(--space-8);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.assign {
+  margin-left: auto;
+}
+
+.state {
+  margin: 0;
+  padding: var(--space-24);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-12);
+  color: var(--color-text-secondary);
+}
+
+.state p {
+  margin: 0;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: var(--space-24);
+  align-items: start;
+}
+
+.week {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-card);
+}
+
+.daysHead,
+.allDay {
+  padding-left: 56px;
+  display: flex;
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.dayHead {
+  min-width: 0;
+  flex: 1;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.dayHeadToday {
+  background: var(--color-accent-selected-bg);
+}
+
+.weekday {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.dayHeadToday .weekday {
+  color: var(--color-text-accent);
+}
+
+.dayNumber {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font: 400 14px/1 var(--font-display);
+}
+
+.dayHeadToday .dayNumber {
+  background: var(--color-accent-primary);
+}
+
+.allDay {
+  min-height: 34px;
+}
+
+.allDayCell {
+  min-width: 0;
+  flex: 1;
+  padding: 5px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-left: 1px solid var(--color-border-default);
+}
+
+.deadline {
+  padding: 3px 8px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.grid {
+  position: relative;
+  padding-left: 56px;
+  display: flex;
+}
+
+.hours {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 56px;
+}
+
+.hourLabel {
+  position: absolute;
+  right: 10px;
+  font-size: 11px;
+  color: var(--color-text-muted);
+  transform: translateY(-7px);
+}
+
+.hourLabel:first-child {
+  transform: translateY(2px);
+}
+
+.lines {
+  position: absolute;
+  inset: 0 0 0 56px;
+  pointer-events: none;
+}
+
+.lines span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--color-border-default);
+}
+
+.column {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+  border-left: 1px solid var(--color-border-default);
+}
+
+.columnToday {
+  background: rgba(0, 89, 255, 0.05);
+}
+
+.free {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  padding: 4px 8px;
+  border: 1px dashed rgba(143, 176, 255, 0.35);
+  border-radius: 10px;
+  background: rgba(143, 176, 255, 0.05);
+  color: var(--color-text-accent);
+  font-size: 11px;
+}
+
+.event {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  padding: 5px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  overflow: hidden;
+  border: none;
+  border-left: 3px solid var(--pair);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--pair) 22%, transparent);
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.event:hover {
+  background: color-mix(in srgb, var(--pair) 32%, transparent);
+}
+
+.eventPast {
+  opacity: 0.55;
+}
+
+.event:focus-visible,
+.agendaItem:focus-visible,
+.chooseItem:focus-visible,
+.round:focus-visible {
+  outline: 2px solid var(--color-accent-light);
+  outline-offset: 2px;
+}
+
+.eventTime {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pair);
+}
+
+.eventTitle {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 15px;
+}
+
+.eventWho {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+
+.now {
+  position: absolute;
+  left: calc(56px + (100% - 56px) / 7 * var(--day));
+  width: calc((100% - 56px) / 7);
+  height: 2px;
+  background: var(--color-danger);
+  pointer-events: none;
+}
+
+.now::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-danger);
+}
+
+.agenda {
+  display: none;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.next {
+  padding: var(--space-20);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-radius: var(--radius-xl);
+  background: var(--gradient-accent);
+}
+
+.nextLabel {
+  font-size: 13px;
+  color: var(--color-text-on-accent-soft);
+}
+
+.nextTitle {
+  font: 400 18px/24px var(--font-display);
+}
+
+.join {
+  height: 44px;
+  padding: 0 var(--space-20);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.join:hover {
+  background: var(--color-bg-inverse-hover);
+  color: var(--color-text-inverse);
+}
+
+.card {
+  padding: 18px var(--space-20);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-card);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 3px;
+}
+
+.swatchFree {
+  border: 1px dashed var(--color-text-accent);
+}
+
+.muted {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-muted);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.detailsRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-text-secondary);
+}
+
+.detailsActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-12);
+}
+
+.choose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.chooseItem {
+  padding: var(--space-16);
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chooseItem:hover {
+  border-color: var(--color-accent-primary);
+}
+
+@media (max-width: 1279px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .page {
+    padding: var(--space-16);
+  }
+
+  .weekTitle {
+    min-width: 0;
+    font-size: 14px;
+  }
+
+  .assign {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .week {
+    display: none;
+  }
+
+  .agenda {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+  }
+
+  .agendaDay {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .agendaTitle {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+  }
+
+  .agendaToday {
+    color: var(--color-text-accent);
+  }
+
+  .agendaItem {
+    padding: var(--space-12) var(--space-16);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    border: none;
+    border-left: 3px solid var(--pair);
+    border-radius: var(--radius-lg);
+    background: color-mix(in srgb, var(--pair) 18%, transparent);
+    color: var(--color-text-primary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .side {
+    grid-template-columns: 1fr;
+  }
+
+  .detailsActions > * {
+    flex: 1;
+  }
+}

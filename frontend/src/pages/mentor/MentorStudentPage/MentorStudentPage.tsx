@@ -13,6 +13,7 @@ import type { Task, TaskInput, WorkspaceSummary } from '../../../api/workspaces'
 import { Button } from '../../../components/ui/Button'
 import { Modal } from '../../../components/ui/Modal'
 import { Segmented } from '../../../components/ui/Segmented'
+import { MeetingNotes } from '../../../components/MeetingNotes'
 import { errorMessage } from '../../../lib/errorMessage'
 import { MeetingReview } from '../../student/WorkspacePage/MeetingReview'
 import { MeetingPlanner } from './MeetingPlanner'
@@ -20,6 +21,11 @@ import { MentorTaskItem } from './MentorTaskItem'
 import { ReviewCard } from './ReviewCard'
 import { TaskForm } from './TaskForm'
 import styles from './MentorStudentPage.module.css'
+
+const VIEWS = [
+  { value: 'tasks', label: 'Задачи' },
+  { value: 'notes', label: 'Заметки встреч' },
+]
 
 function needsAttention(pair: WorkspaceSummary) {
   return Boolean(pair.tasks_on_review) || (pair.inactive_days ?? 0) >= 7
@@ -29,6 +35,7 @@ export function MentorStudentPage() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const [view, setView] = useState('tasks')
   const [formKey, setFormKey] = useState(0)
   const [editing, setEditing] = useState<Task | null>(null)
   const [removing, setRemoving] = useState<Task | null>(null)
@@ -101,7 +108,13 @@ export function MentorStudentPage() {
         </div>
       ) : null}
 
-      <div className={styles.columns}>
+      <div className={styles.tabs}>
+        <Segmented options={VIEWS} value={view} onChange={setView} />
+      </div>
+
+      {view === 'notes' ? <MeetingNotes key={ws.id} workspaceId={ws.id} /> : null}
+
+      <div className={styles.columns} hidden={view === 'notes'}>
         <div className={styles.main}>
           <section className={styles.goal}>
             <div className={styles.goalText}>

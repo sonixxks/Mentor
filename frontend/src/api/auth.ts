@@ -105,3 +105,24 @@ export function acceptInvitation(token: string, newPassword: string) {
     body: JSON.stringify({ token, new_password: newPassword }),
   })
 }
+
+export function changePassword(currentPassword: string, newPassword: string) {
+  return apiFetch<void>('/users/me/password', {
+    method: 'POST',
+    body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+  })
+}
+
+export function requestEmailChange(newEmail: string, password: string) {
+  return apiFetch<CodeSentResponse>('/users/me/email/change-request', {
+    method: 'POST',
+    body: JSON.stringify({ new_email: newEmail, password }),
+  })
+}
+
+export function confirmEmailChange(newEmail: string, code: string) {
+  return apiFetch<UserMeResponse>('/users/me/email/confirm', {
+    method: 'POST',
+    body: JSON.stringify({ new_email: newEmail, code }),
+  })
+}

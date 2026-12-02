@@ -46,6 +46,7 @@
 }
 
 .bell {
+  position: relative;
   width: var(--control-md);
   height: var(--control-md);
   border: 1px solid var(--color-border-strong);
@@ -56,6 +57,39 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
+}
+
+.bell:hover {
+  border-color: var(--color-border-stronger);
+}
+
+.bellActive {
+  border-color: var(--color-accent-primary);
+  background: var(--color-bg-card);
+  color: var(--color-accent-light);
+}
+
+.bell:focus-visible {
+  outline: 2px solid var(--color-accent-light);
+  outline-offset: 2px;
+}
+
+.badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--color-bg-base);
+  border-radius: 10px;
+  background: var(--color-accent-primary);
+  color: var(--color-text-primary);
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .name {

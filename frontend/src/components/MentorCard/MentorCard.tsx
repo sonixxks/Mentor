@@ -1,4 +1,5 @@
-import { Clock, Star } from 'lucide-react'
+import { Check, Clock, Plus, Star } from 'lucide-react'
+import { clsx } from 'clsx'
 import { Link } from 'react-router-dom'
 import type { MentorSummary } from '../../api/mentors'
 import { EXPERIENCE_LABEL, formatPrice, formatRating, reviewsLabel } from '../../lib/labels'
@@ -13,9 +14,19 @@ type MentorCardProps = {
   mentor: MentorSummary
   requested?: boolean
   onRequest: () => void
+  compared?: boolean
+  compareDisabled?: boolean
+  onCompare?: () => void
 }
 
-export function MentorCard({ mentor, requested = false, onRequest }: MentorCardProps) {
+export function MentorCard({
+  mentor,
+  requested = false,
+  onRequest,
+  compared = false,
+  compareDisabled = false,
+  onCompare,
+}: MentorCardProps) {
   const name = `${mentor.first_name} ${mentor.last_name}`
   const profileUrl = `/student/mentors/${mentor.id}`
   const experience = mentor.experience ? EXPERIENCE_LABEL[mentor.experience] : null
@@ -39,6 +50,23 @@ export function MentorCard({ mentor, requested = false, onRequest }: MentorCardP
             {mentor.reviews_count > 0 ? ` · ${reviewsLabel(mentor.reviews_count)}` : ''}
           </span>
         </div>
+        {onCompare ? (
+          <button
+            type="button"
+            className={clsx(styles.compare, compared ? styles.compareOn : '')}
+            aria-pressed={compared}
+            disabled={compareDisabled && !compared}
+            title={compareDisabled && !compared ? 'Сравнить можно до трёх наставников' : undefined}
+            onClick={onCompare}
+          >
+            {compared ? (
+              <Check size={14} strokeWidth={2.5} />
+            ) : (
+              <Plus size={14} strokeWidth={2.5} />
+            )}
+            Сравнить
+          </button>
+        ) : null}
       </div>
 
       <div className={styles.tags}>

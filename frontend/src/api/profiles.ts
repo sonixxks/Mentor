@@ -43,7 +43,26 @@ export type UpdateProfileRequest = {
   target_skills?: string[]
   help_topics?: string[]
   target_student_levels?: string[]
+  notification_preferences?: NotificationPreferences
   onboarding_completed?: boolean
+}
+
+export type NotificationChannels = { site: boolean; email: boolean }
+
+export type NotificationPreferences = {
+  requests?: NotificationChannels
+  tasks?: NotificationChannels
+  messages?: NotificationChannels
+  recommendations?: NotificationChannels
+}
+
+export type VerificationStatus = 'none' | 'pending' | 'verified' | 'rejected'
+
+export type VerificationAsset = {
+  id: string
+  type: 'file' | 'link'
+  name: string
+  url: string
 }
 
 export type ProfileResponse = UpdateProfileRequest & {
@@ -51,10 +70,14 @@ export type ProfileResponse = UpdateProfileRequest & {
   user_id: string
   role: 'student' | 'mentor' | 'curator' | 'admin'
   verification_status: string
+  verification_assets?: VerificationAsset[]
+  avatar_url?: string | null
+  free_slots?: number
 }
 
 export type VerificationResponse = {
   verification_status: string
+  verification_assets?: VerificationAsset[]
 }
 
 export function getSkills() {
@@ -86,5 +109,11 @@ export function addVerificationAssets(files: File[], links: string[]) {
   return apiFetch<VerificationResponse>('/profiles/me/verification-assets', {
     method: 'POST',
     body: formData,
+  })
+}
+
+export function deleteVerificationAsset(assetId: string) {
+  return apiFetch<VerificationResponse>(`/profiles/me/verification-assets/${assetId}`, {
+    method: 'DELETE',
   })
 }

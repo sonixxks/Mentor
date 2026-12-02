@@ -72,11 +72,12 @@ export function TaskItem({ task, workspaceId }: TaskItemProps) {
     event.preventDefault()
     const url = link.trim()
     if (url && !isUrl(url)) {
-      setLinkError('Ссылка должна начинаться с https://')
+      setLinkError('Проверьте ссылку, например https://github.com/name/project')
       return
     }
     setLinkError('')
-    change.mutate({ status: 'on_review', artifacts_url: url || undefined })
+    const full = url && !/^https?:\/\//.test(url) ? `https://${url}` : url
+    change.mutate({ status: 'on_review', artifacts_url: full || undefined })
   }
 
   return (

@@ -9,6 +9,10 @@
   color: var(--color-text-primary);
 }
 
+.wide {
+  width: min(820px, calc(100% - 32px));
+}
+
 .dialog::backdrop {
   background: rgba(3, 9, 35, 0.7);
   backdrop-filter: blur(4px);
