@@ -52,7 +52,7 @@ export const homeByRole: Record<Role, string> = {
   student: '/student',
   mentor: '/mentor',
   curator: '/curator',
-  admin: '/curator',
+  admin: '/admin',
 }
 
 export const roleLabel: Record<Role, string> = {

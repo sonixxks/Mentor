@@ -68,6 +68,8 @@ const CuratorVerifyPage = load(
   'CuratorVerifyPage',
 )
 
+const AdminUsersPage = load(() => import('../pages/admin/AdminUsersPage'), 'AdminUsersPage')
+
 function page(element: ReactNode) {
   return <Suspense fallback={<PageLoader />}>{element}</Suspense>
 }
@@ -196,6 +198,19 @@ export const router = createBrowserRouter([
           { path: '/curator/matching', element: page(<CuratorMatchingPage />) },
           { path: '/curator/verify', element: page(<CuratorVerifyPage />) },
           { path: '/curator/*', element: page(<ComingSoonPage />) },
+        ],
+      },
+    ],
+  },
+
+  {
+    element: <RequireAuth roles={['admin']} />,
+    children: [
+      {
+        element: <CabinetLayout />,
+        children: [
+          { path: '/admin', element: page(<AdminUsersPage />) },
+          { path: '/admin/*', element: page(<ComingSoonPage />) },
         ],
       },
     ],
