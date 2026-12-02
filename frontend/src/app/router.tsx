@@ -26,6 +26,7 @@ import { FaqPage } from '../pages/FaqPage'
 import { InvitationPage } from '../pages/auth/InvitationPage'
 import { MyProfilePage } from '../pages/mentor/MyProfilePage'
 import { ProgramsPage } from '../pages/mentor/ProgramsPage'
+import { StudentProfilePage } from '../pages/student/StudentProfilePage'
 
 function RequireGuest() {
   const token = getToken()
@@ -92,6 +93,11 @@ export const router = createBrowserRouter([
           { path: '/student/chat', element: <ChatPage /> },
           { path: '/student/chat/:id', element: <ChatPage /> },
           { path: '/student/faq', element: <FaqPage /> },
+          {
+            path: '/student/profile',
+            element: <StudentProfilePage />,
+            handle: { title: 'Профиль и настройки' },
+          },
           { path: '/student/*', element: <ComingSoonPage /> },
         ],
       },

@@ -25,11 +25,18 @@ export type NavItem = {
 
 const STUDENT: NavItem[] = [
   { to: '/student', label: 'Подбор', icon: Sparkles, tab: true },
-  { to: '/student/catalog', label: 'Каталог', title: 'Каталог наставников', icon: Search, tab: true },
+  {
+    to: '/student/catalog',
+    label: 'Каталог',
+    title: 'Каталог наставников',
+    icon: Search,
+    tab: true,
+  },
   { to: '/student/requests', label: 'Мои заявки', short: 'Заявки', icon: Inbox, tab: true },
   { to: '/student/workspace', label: 'Пространство', short: 'Задачи', icon: LayoutGrid, tab: true },
   { to: '/student/calendar', label: 'Календарь', icon: Calendar },
   { to: '/student/chat', label: 'Чат', icon: MessageCircle, tab: true },
+  { to: '/student/profile', label: 'Профиль', icon: User },
   { to: '/student/faq', label: 'Вопросы и ответы', icon: CircleHelp },
 ]
 
@@ -46,7 +53,13 @@ const MENTOR: NavItem[] = [
 const CURATOR: NavItem[] = [
   { to: '/curator', label: 'Пары', title: 'Светофор пар', icon: Users, tab: true },
   { to: '/curator/matching', label: 'Ручной подбор', short: 'Подбор', icon: Shuffle, tab: true },
-  { to: '/curator/verify', label: 'Проверка опыта', short: 'Проверка', icon: ShieldCheck, tab: true },
+  {
+    to: '/curator/verify',
+    label: 'Проверка опыта',
+    short: 'Проверка',
+    icon: ShieldCheck,
+    tab: true,
+  },
 ]
 
 export const NAV: Record<Role, NavItem[]> = {
