@@ -27,6 +27,7 @@ import { InvitationPage } from '../pages/auth/InvitationPage'
 import { MyProfilePage } from '../pages/mentor/MyProfilePage'
 import { ProgramsPage } from '../pages/mentor/ProgramsPage'
 import { StudentProfilePage } from '../pages/student/StudentProfilePage'
+import { LandingPage } from '../pages/LandingPage'
 
 function RequireGuest() {
   const token = getToken()
@@ -47,7 +48,7 @@ function RootRedirect() {
     return <Navigate to={homeByRole[role]} replace />
   }
 
-  return <Navigate to="/login" replace />
+  return <LandingPage />
 }
 
 export const router = createBrowserRouter([
