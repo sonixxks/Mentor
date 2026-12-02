@@ -8,7 +8,6 @@ export type StudentSkill = { name: string; level: SkillLevel }
 export const MAX_MONTHS = 12
 
 export type StudentAnswers = {
-  // Шаг 1 · О себе
   age: string
   status: string
   university: string
@@ -17,15 +16,12 @@ export type StudentAnswers = {
   position: string
   company: string
   experience: string
-  // Шаг 2 · Навыки и интересы
   targetSkills: string[]
   currentSkills: StudentSkill[]
-  // Шаг 3 · Цели
   goals: string[]
   durationFrom: number
   durationTo: number
   success: string
-  // Шаг 4 · Время и стиль
   hoursPerWeek: number
   schedule: Schedule
   style: string
@@ -54,16 +50,13 @@ export const initialStudent: StudentAnswers = {
 export type MentorSkill = { name: string; level: 'confident' | 'expert' }
 
 export type MentorAnswers = {
-  // Шаг 1 · Опыт
   position: string
   company: string
   selfEmployed: boolean
   experience: string
   about: string
   links: string[]
-  // Шаг 2 · Экспертиза
   skills: MentorSkill[]
-  // Шаг 3 · Кого веду (длительность в месяцах)
   studentLevels: string[]
   goals: string[]
   durationFrom: number
@@ -71,7 +64,6 @@ export type MentorAnswers = {
   maxStudents: number
   paid: boolean
   price: string
-  // Шаг 4 · Время и стиль
   hoursPerWeek: number
   schedule: Schedule
   style: string

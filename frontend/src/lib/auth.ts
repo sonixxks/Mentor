@@ -19,10 +19,8 @@ export function getRole(): Role | null {
   return ROLES.find((role) => role === value) ?? null
 }
 
-// Новый вариант: saveSession(accessToken, refreshToken, role)
 export function saveSession(accessToken: string, refreshToken: string, role: Role): void
 
-// Старый вариант для совместимости: saveSession(accessToken, role)
 export function saveSession(accessToken: string, role: Role): void
 
 export function saveSession(accessToken: string, refreshTokenOrRole: string, role?: Role): void {

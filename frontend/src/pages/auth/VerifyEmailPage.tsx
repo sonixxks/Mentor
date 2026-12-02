@@ -44,17 +44,12 @@ export function VerifyEmailPage() {
 
     try {
       const tokens = await verifyEmail(email, code)
-
-      // Сохраняем токены, чтобы запрос профиля прошёл с авторизацией.
       updateTokens(tokens.access_token, tokens.refresh_token)
 
-      // Получаем настоящую роль пользователя с сервера.
       const account = await getMyAccount()
 
-      // Сохраняем сессию с ролью, полученной от API.
       saveSession(tokens.access_token, tokens.refresh_token, account.role)
 
-      // После регистрации ученик и наставник переходят к своей анкете.
       if (account.role === 'student' || account.role === 'mentor') {
         navigate(`/onboarding/${account.role}/1`, { replace: true })
       } else {

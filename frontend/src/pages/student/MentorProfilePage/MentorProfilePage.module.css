@@ -42,7 +42,6 @@
   font-weight: 600;
 }
 
-/* Левая карточка */
 .portrait {
   position: relative;
   height: 220px;
@@ -155,7 +154,6 @@
   color: var(--color-text-muted);
 }
 
-/* Совместимость */
 .match {
   padding: var(--space-24) var(--space-32);
   display: grid;
@@ -216,7 +214,6 @@
   background: var(--color-text-primary);
 }
 
-/* О себе */
 .text {
   margin: 0;
   line-height: 24px;
@@ -241,7 +238,6 @@
   gap: var(--space-8);
 }
 
-/* Программы и отзывы */
 .lower {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
