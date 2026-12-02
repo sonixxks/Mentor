@@ -6,6 +6,19 @@
   align-items: start;
 }
 
+.viewTabs {
+  padding: var(--space-24) var(--space-32) 0;
+  overflow-x: auto;
+}
+
+.pageAfterTabs {
+  padding-top: var(--space-20);
+}
+
+.notes {
+  padding: var(--space-20) var(--space-32) var(--space-32);
+}
+
 .main,
 .side {
   min-width: 0;
@@ -587,6 +600,18 @@
 @media (max-width: 767px) {
   .page {
     padding: var(--space-20) var(--space-16);
+  }
+
+  .viewTabs {
+    padding: var(--space-16) var(--space-16) 0;
+  }
+
+  .pageAfterTabs {
+    padding-top: var(--space-16);
+  }
+
+  .notes {
+    padding: var(--space-16);
   }
 
   .goal {

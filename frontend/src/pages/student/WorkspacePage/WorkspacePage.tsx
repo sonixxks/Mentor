@@ -1,10 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { CalendarDays, MessageCircle, Video } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getMyWorkspaces, getTasks, getWorkspace } from '../../../api/workspaces'
 import type { WorkspaceDetail } from '../../../api/workspaces'
+import { MeetingNotes } from '../../../components/MeetingNotes'
 import { Avatar } from '../../../components/ui/Avatar'
 import { Button } from '../../../components/ui/Button'
+import { Segmented } from '../../../components/ui/Segmented'
 import { formatMeetingTime, minutesBetween } from '../../../lib/dates'
 import { plural } from '../../../lib/plural'
 import { KnowledgeBase } from './KnowledgeBase'
@@ -122,7 +125,13 @@ function MeetingCard({ workspace }: { workspace: WorkspaceDetail }) {
   )
 }
 
+const VIEWS = [
+  { value: 'tasks', label: 'Задачи' },
+  { value: 'notes', label: 'Заметки встреч' },
+]
+
 export function WorkspacePage() {
+  const [view, setView] = useState('tasks')
   const list = useQuery({ queryKey: ['workspaces'], queryFn: getMyWorkspaces })
   const current =
     list.data?.items.find((item) => item.status !== 'completed') ?? list.data?.items[0]
@@ -180,41 +189,59 @@ export function WorkspacePage() {
 
   const ws = workspace.data
 
-  return (
-    <div className={styles.page}>
-      <div className={styles.main}>
-        <GoalCard workspace={ws} />
-
-        <section className={styles.tasks}>
-          <div className={styles.tasksHead}>
-            <h2 className={styles.sectionTitle}>Трекер и задачи</h2>
-            <span className={styles.muted}>Задачи ставит наставник</span>
-          </div>
-
-          {tasks.isPending ? <p className={styles.muted}>Загружаем задачи…</p> : null}
-
-          {tasks.isError ? (
-            <p className={styles.error}>Не удалось загрузить задачи. Обнови страницу.</p>
-          ) : null}
-
-          {tasks.data?.length === 0 ? (
-            <p className={styles.muted}>
-              Задач пока нет. Наставник добавит их после первой встречи.
-            </p>
-          ) : null}
-
-          {tasks.data?.map((task) => (
-            <TaskItem key={task.id} task={task} workspaceId={ws.id} />
-          ))}
-        </section>
+  if (view === 'notes') {
+    return (
+      <div>
+        <div className={styles.viewTabs}>
+          <Segmented options={VIEWS} value={view} onChange={setView} />
+        </div>
+        <div className={styles.notes}>
+          <MeetingNotes workspaceId={ws.id} />
+        </div>
       </div>
+    )
+  }
 
-      <aside className={styles.side}>
-        <PartnerCard workspace={ws} />
-        <MeetingCard workspace={ws} />
-        <MeetingReview workspaceId={ws.id} />
-        <KnowledgeBase workspace={ws} />
-      </aside>
+  return (
+    <div>
+      <div className={styles.viewTabs}>
+        <Segmented options={VIEWS} value={view} onChange={setView} />
+      </div>
+      <div className={`${styles.page} ${styles.pageAfterTabs}`}>
+        <div className={styles.main}>
+          <GoalCard workspace={ws} />
+
+          <section className={styles.tasks}>
+            <div className={styles.tasksHead}>
+              <h2 className={styles.sectionTitle}>Трекер и задачи</h2>
+              <span className={styles.muted}>Задачи ставит наставник</span>
+            </div>
+
+            {tasks.isPending ? <p className={styles.muted}>Загружаем задачи…</p> : null}
+
+            {tasks.isError ? (
+              <p className={styles.error}>Не удалось загрузить задачи. Обнови страницу.</p>
+            ) : null}
+
+            {tasks.data?.length === 0 ? (
+              <p className={styles.muted}>
+                Задач пока нет. Наставник добавит их после первой встречи.
+              </p>
+            ) : null}
+
+            {tasks.data?.map((task) => (
+              <TaskItem key={task.id} task={task} workspaceId={ws.id} />
+            ))}
+          </section>
+        </div>
+
+        <aside className={styles.side}>
+          <PartnerCard workspace={ws} />
+          <MeetingCard workspace={ws} />
+          <MeetingReview workspaceId={ws.id} />
+          <KnowledgeBase workspace={ws} />
+        </aside>
+      </div>
     </div>
   )
 }
