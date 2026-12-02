@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw'
 import type { TaskStatus, TaskStatusUpdate } from '../../api/workspaces'
 import { MENTORS } from '../data/mentors'
 import { MENTOR_ID_BY_USER } from '../data/requests'
-import { addSystemMessage, saveStore, store } from '../data/workspaces'
+import { addSystemMessage, saveStore, store, userIdOfMentor } from '../data/workspaces'
 import type { MockMeeting, MockMessage, MockTask, MockWorkspace } from '../data/workspaces'
 import { formatMeetingTime } from '../../lib/dates'
 import { API, currentUser, error, unauthorized, users } from '../db'
@@ -199,7 +199,35 @@ export const workspaceHandlers = [
         status: t.status,
       }))
 
-    return HttpResponse.json({ meetings, task_deadlines, partners_availability: [] })
+    const slotsOfMentor = (mentorId: string) => {
+      const owner = users.find((u) => u.id === userIdOfMentor(mentorId))
+      return (
+        owner?.profile.availability_slots ??
+        MENTORS.find((m) => m.id === mentorId)?.availability_slots
+      )
+    }
+    const slotsOfStudent = (studentId: string) =>
+      users.find((u) => u.id === studentId)?.profile.availability_slots
+
+    const own =
+      user.role === 'mentor'
+        ? slotsOfMentor(MENTOR_ID_BY_USER[user.id])
+        : user.profile.availability_slots
+
+    const partners_availability = mine.flatMap((ws) => {
+      const slots =
+        user.role === 'mentor' ? slotsOfStudent(ws.student_id) : slotsOfMentor(ws.mentor_id)
+      if (!slots) return []
+      const partner = user.role === 'mentor' ? studentRef(ws.student_id) : mentorRef(ws.mentor_id)
+      return [{ workspace_id: ws.id, partner, availability_slots: slots }]
+    })
+
+    return HttpResponse.json({
+      meetings,
+      availability_slots: own ?? null,
+      task_deadlines,
+      partners_availability,
+    })
   }),
 
   http.get(`${API}/workspaces`, ({ request }) => {
