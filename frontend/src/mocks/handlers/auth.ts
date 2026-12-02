@@ -77,8 +77,25 @@ export const authHandlers = [
       email: user.email,
       role: user.role,
       has_password: true,
-      password_changed_at: null,
+      password_changed_at: user.profile.password_changed_at ?? null,
     })
+  }),
+
+  http.post(`${API}/users/me/password`, async ({ request }) => {
+    const user = currentUser(request)
+    if (!user) return unauthorized()
+    const body = (await request.json()) as { current_password?: string; new_password?: string }
+    if (!body.current_password) return error(400, 'VALIDATION_ERROR', 'укажите текущий пароль')
+    if (body.current_password !== user.password) {
+      return error(400, 'VALIDATION_ERROR', 'неверный текущий пароль')
+    }
+    if (!body.new_password || body.new_password.length < 8) {
+      return error(400, 'VALIDATION_ERROR', 'новый пароль должен содержать не менее 8 символов')
+    }
+    user.password = body.new_password
+    user.profile.password_changed_at = new Date().toISOString()
+    save()
+    return new HttpResponse(null, { status: 204 })
   }),
 
   http.post(`${API}/auth/password/forgot`, () => HttpResponse.json(codeSent)),

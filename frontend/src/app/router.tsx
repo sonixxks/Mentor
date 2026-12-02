@@ -24,6 +24,8 @@ import { CuratorVerifyPage } from '../pages/curator/CuratorVerifyPage'
 import { CuratorMatchingPage } from '../pages/curator/CuratorMatchingPage'
 import { FaqPage } from '../pages/FaqPage'
 import { InvitationPage } from '../pages/auth/InvitationPage'
+import { MyProfilePage } from '../pages/mentor/MyProfilePage'
+import { ProgramsPage } from '../pages/mentor/ProgramsPage'
 
 function RequireGuest() {
   const token = getToken()
@@ -108,6 +110,8 @@ export const router = createBrowserRouter([
           { path: '/mentor/chat', element: <ChatPage /> },
           { path: '/mentor/chat/:id', element: <ChatPage /> },
           { path: '/mentor/faq', element: <FaqPage /> },
+          { path: '/mentor/profile', element: <MyProfilePage /> },
+          { path: '/mentor/profile/programs', element: <ProgramsPage /> },
           { path: '/mentor/*', element: <ComingSoonPage /> },
         ],
       },

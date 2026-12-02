@@ -105,3 +105,10 @@ export function acceptInvitation(token: string, newPassword: string) {
     body: JSON.stringify({ token, new_password: newPassword }),
   })
 }
+
+export function changePassword(currentPassword: string, newPassword: string) {
+  return apiFetch<void>('/users/me/password', {
+    method: 'POST',
+    body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+  })
+}
