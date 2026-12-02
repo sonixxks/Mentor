@@ -9,6 +9,7 @@ import {
   Shuffle,
   Sparkles,
   User,
+  UserCog,
   Users,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -62,11 +63,16 @@ const CURATOR: NavItem[] = [
   },
 ]
 
+const ADMIN: NavItem[] = [
+  { to: '/admin', label: 'Пользователи', icon: UserCog, tab: true },
+  ...CURATOR,
+]
+
 export const NAV: Record<Role, NavItem[]> = {
   student: STUDENT,
   mentor: MENTOR,
   curator: CURATOR,
-  admin: CURATOR,
+  admin: ADMIN,
 }
 
 export function isHome(item: NavItem) {

@@ -33,6 +33,13 @@ const SEED: MockUser[] = [
     role: 'curator',
     profile: { first_name: 'Анна', last_name: 'Белова', onboarding_completed: true },
   },
+  {
+    id: 'u-admin',
+    email: 'admin@test.ru',
+    password: 'password',
+    role: 'admin',
+    profile: { first_name: 'Ирина', last_name: 'Соколова', onboarding_completed: true },
+  },
 ]
 
 const KEY = 'mock-users'

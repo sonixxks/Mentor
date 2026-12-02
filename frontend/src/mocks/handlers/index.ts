@@ -7,11 +7,13 @@ import { curatorHandlers } from './curator'
 import { packageHandlers } from './packages'
 import { noteHandlers } from './notes'
 import { notificationHandlers } from './notifications'
+import { adminHandlers } from './admin'
 
 export const handlers = [
   ...authHandlers,
   ...profileHandlers,
   ...curatorHandlers,
+  ...adminHandlers,
   ...packageHandlers,
   ...noteHandlers,
   ...notificationHandlers,

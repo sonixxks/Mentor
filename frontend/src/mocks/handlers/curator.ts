@@ -58,7 +58,9 @@ export const curatorHandlers = [
       return error(400, 'VALIDATION_ERROR', 'Пароль слишком короткий')
     }
 
-    const curator = users.find((user) => user.role === 'curator')
+    const curator =
+      users.find((user) => user.role === 'curator' && !user.password) ??
+      users.find((user) => user.role === 'curator')
     if (!curator) return error(400, 'INVALID_TOKEN', 'Приглашение недействительно')
 
     curator.password = body.new_password
