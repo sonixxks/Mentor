@@ -179,6 +179,7 @@ func newRouter(pool *pgxpool.Pool, lg *slog.Logger, cfg *config.Config) (*http.S
 		admin.NewHandler(authService, validate, authMiddleware, lg),
 		auth.NewHandler(validate, lg, authService),
 		account.NewHandler(userRepo, passwordService, authMiddleware, lg),
+		account.NewEmailHandler(pool, authMiddleware, cfg.ConfirmationCode, hasher, sender),
 		profilehttp.NewHandler(profileService, authMiddleware, lg),
 		requests.NewHandler(requestService, authMiddleware, lg),
 		catalog.NewHandler(catalogService, authMiddleware, lg),
