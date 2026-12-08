@@ -13,6 +13,7 @@ import (
 )
 
 type CatalogService interface {
+	Recommendations(context.Context, uuid.UUID) ([]MentorSummary, error)
 	ListMentors(ctx context.Context, viewer *Viewer, f Filter) ([]MentorSummary, int, error)
 	GetMentor(ctx context.Context, viewer *Viewer, id uuid.UUID) (MentorDetail, error)
 	ListReviews(ctx context.Context, mentorID uuid.UUID, limit, offset int) ([]Review, int, error)
@@ -31,6 +32,7 @@ func NewHandler(svc CatalogService, auth *middleware.Auth, log *slog.Logger) *Ha
 }
 
 func (h *Handler) Register(mux *http.ServeMux) {
+	mux.Handle("GET /mentors/recommendations", h.auth.Require(h.recommendations, user.Student))
 	mux.Handle("GET /mentors", h.auth.Optional(h.listMentors))
 	mux.Handle("GET /mentors/{id}", h.auth.Optional(h.getMentor))
 	mux.HandleFunc("GET /mentors/{id}/reviews", h.listReviews)

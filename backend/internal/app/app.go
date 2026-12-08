@@ -18,6 +18,7 @@ import (
 	"github.com/sonixxks/Mentor/backend/internal/chat"
 	"github.com/sonixxks/Mentor/backend/internal/config"
 	"github.com/sonixxks/Mentor/backend/internal/curator"
+	"github.com/sonixxks/Mentor/backend/internal/dashboard"
 	"github.com/sonixxks/Mentor/backend/internal/matching"
 	"github.com/sonixxks/Mentor/backend/internal/platform/mailer"
 	"github.com/sonixxks/Mentor/backend/internal/platform/memory"
@@ -177,6 +178,7 @@ func newRouter(pool *pgxpool.Pool, lg *slog.Logger, cfg *config.Config) (*http.S
 		chat.NewHandler(chatService, authMiddleware, lg),
 		workspaces.NewHandler(workspaceService, authMiddleware, lg),
 		workspaces.NewMaterialHandler(pool, files, authMiddleware),
+		dashboard.NewHandler(pool, authMiddleware),
 		tasks.NewHandler(taskService, authMiddleware, lg),
 	}
 

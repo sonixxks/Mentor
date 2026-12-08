@@ -111,3 +111,7 @@ func TestHandlerMentorAndSkills(t *testing.T) {
 		t.Fatalf("skills query = %+v", svc.skills)
 	}
 }
+
+func (f *fakeService) Recommendations(context.Context, uuid.UUID) ([]MentorSummary, error) {
+	return nil, nil
+}
