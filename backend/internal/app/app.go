@@ -171,6 +171,7 @@ func newRouter(pool *pgxpool.Pool, lg *slog.Logger, cfg *config.Config) (*http.S
 		curator.NewHandler(curatorService, authMiddleware, lg),
 		chat.NewHandler(chatService, authMiddleware, lg),
 		workspaces.NewHandler(workspaceService, authMiddleware, lg),
+		workspaces.NewMaterialHandler(pool, files, authMiddleware),
 		tasks.NewHandler(taskService, authMiddleware, lg),
 	}
 
