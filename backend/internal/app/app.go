@@ -20,6 +20,7 @@ import (
 	"github.com/sonixxks/Mentor/backend/internal/curator"
 	"github.com/sonixxks/Mentor/backend/internal/dashboard"
 	"github.com/sonixxks/Mentor/backend/internal/matching"
+	"github.com/sonixxks/Mentor/backend/internal/notifications"
 	"github.com/sonixxks/Mentor/backend/internal/platform/mailer"
 	"github.com/sonixxks/Mentor/backend/internal/platform/memory"
 	"github.com/sonixxks/Mentor/backend/internal/platform/postgres"
@@ -179,6 +180,7 @@ func newRouter(pool *pgxpool.Pool, lg *slog.Logger, cfg *config.Config) (*http.S
 		workspaces.NewHandler(workspaceService, authMiddleware, lg),
 		workspaces.NewMaterialHandler(pool, files, authMiddleware),
 		dashboard.NewHandler(pool, authMiddleware),
+		notifications.NewHandler(pool, authMiddleware),
 		tasks.NewHandler(taskService, authMiddleware, lg),
 	}
 
