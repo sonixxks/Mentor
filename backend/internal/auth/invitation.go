@@ -90,6 +90,9 @@ func (s *Service) InviteCurator(ctx context.Context, req InviteCuratorRequest) (
 
 // AcceptInvitation — куратор задаёт пароль по ссылке из письма и сразу входит.
 func (s *Service) AcceptInvitation(ctx context.Context, req AcceptInvitationRequest) (TokenPair, error) {
+	if len(req.NewPassword) > BcryptLimit {
+		return TokenPair{}, ErrPasswordTooLong
+	}
 	userID, err := s.invitations.Consume(ctx, hashRefreshToken(req.Token))
 	if err != nil {
 		return TokenPair{}, err

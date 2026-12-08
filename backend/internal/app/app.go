@@ -114,7 +114,13 @@ func newRouter(pool *pgxpool.Pool, lg *slog.Logger, cfg *config.Config) (*http.S
 	}
 
 	transactionManager := postgres.NewTransactionManager(pool)
-	devMailer := mailer.NewLogMailer(lg)
+	var sender mailer.Sender = mailer.NewLogMailer(lg)
+	if cfg.SMTP.Host != "" {
+		sender, err = mailer.NewSMTP(cfg.SMTP)
+		if err != nil {
+			return nil, err
+		}
+	}
 
 	// Репозитории
 	userRepo := user.NewRepository(transactionManager)
@@ -141,10 +147,10 @@ func newRouter(pool *pgxpool.Pool, lg *slog.Logger, cfg *config.Config) (*http.S
 		Registrations:    memory.NewRegistrationStore(),
 		ResendLimiter:    memory.NewResendLimiter(),
 		PasswordResets:   memory.NewPasswordResetStore(),
-		Mailer:           devMailer,
-		ResetMailer:      devMailer,
+		Mailer:           sender,
+		ResetMailer:      sender,
 		Invitations:      memory.NewInvitationStore(),
-		InvitationMailer: devMailer,
+		InvitationMailer: sender,
 	}, auth.Settings{
 		Invitation: auth.InvitationSettings{TTL: cfg.Invitation.TTL, LinkBase: cfg.Invitation.LinkBase},
 		CodeSettings: auth.CodeSettings{
