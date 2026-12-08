@@ -28,3 +28,13 @@ type DetailRecord struct {
 	SessionsTotal       *int
 	NextMeeting         *Meeting
 }
+
+type MeetingRecord struct {
+	ID             uuid.UUID
+	WorkspaceID    uuid.UUID
+	Title          string
+	Start          time.Time
+	End            *time.Time
+	JitsiLink      string
+	MyReviewRating *int
+}
