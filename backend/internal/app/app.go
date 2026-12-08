@@ -12,12 +12,15 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/sonixxks/Mentor/backend/internal/account"
+	"github.com/sonixxks/Mentor/backend/internal/admin"
 	"github.com/sonixxks/Mentor/backend/internal/auth"
 	"github.com/sonixxks/Mentor/backend/internal/catalog"
 	"github.com/sonixxks/Mentor/backend/internal/chat"
 	"github.com/sonixxks/Mentor/backend/internal/config"
 	"github.com/sonixxks/Mentor/backend/internal/curator"
+	"github.com/sonixxks/Mentor/backend/internal/dashboard"
 	"github.com/sonixxks/Mentor/backend/internal/matching"
+	"github.com/sonixxks/Mentor/backend/internal/notifications"
 	"github.com/sonixxks/Mentor/backend/internal/platform/mailer"
 	"github.com/sonixxks/Mentor/backend/internal/platform/memory"
 	"github.com/sonixxks/Mentor/backend/internal/platform/postgres"
@@ -25,6 +28,7 @@ import (
 	"github.com/sonixxks/Mentor/backend/internal/platform/validation"
 	"github.com/sonixxks/Mentor/backend/internal/profile"
 	"github.com/sonixxks/Mentor/backend/internal/profile/profilehttp"
+	"github.com/sonixxks/Mentor/backend/internal/profile/settings"
 	"github.com/sonixxks/Mentor/backend/internal/requests"
 	"github.com/sonixxks/Mentor/backend/internal/tasks"
 	"github.com/sonixxks/Mentor/backend/internal/transport/rest"
@@ -110,7 +114,13 @@ func newRouter(pool *pgxpool.Pool, lg *slog.Logger, cfg *config.Config) (*http.S
 	}
 
 	transactionManager := postgres.NewTransactionManager(pool)
-	devMailer := mailer.NewLogMailer(lg)
+	var sender mailer.Sender = mailer.NewLogMailer(lg)
+	if cfg.SMTP.Host != "" {
+		sender, err = mailer.NewSMTP(cfg.SMTP)
+		if err != nil {
+			return nil, err
+		}
+	}
 
 	// Репозитории
 	userRepo := user.NewRepository(transactionManager)
@@ -127,19 +137,22 @@ func newRouter(pool *pgxpool.Pool, lg *slog.Logger, cfg *config.Config) (*http.S
 	refreshTokens := memory.NewRefreshTokenStore()
 	passwordService := account.NewPasswordService(userRepo, hasher, refreshTokens, transactionManager)
 	authService := auth.NewService(auth.ServiceDeps{
-		Users:          userRepo,
-		Profiles:       profileRepo,
-		Transactions:   transactionManager,
-		Tokens:         tokenManager,
-		Hasher:         hasher,
-		Codes:          auth.RandomCodeGenerator{},
-		RefreshTokens:  refreshTokens,
-		Registrations:  memory.NewRegistrationStore(),
-		ResendLimiter:  memory.NewResendLimiter(),
-		PasswordResets: memory.NewPasswordResetStore(),
-		Mailer:         devMailer,
-		ResetMailer:    devMailer,
+		Users:            userRepo,
+		Profiles:         profileRepo,
+		Transactions:     transactionManager,
+		Tokens:           tokenManager,
+		Hasher:           hasher,
+		Codes:            auth.RandomCodeGenerator{},
+		RefreshTokens:    refreshTokens,
+		Registrations:    memory.NewRegistrationStore(),
+		ResendLimiter:    memory.NewResendLimiter(),
+		PasswordResets:   memory.NewPasswordResetStore(),
+		Mailer:           sender,
+		ResetMailer:      sender,
+		Invitations:      memory.NewInvitationStore(),
+		InvitationMailer: sender,
 	}, auth.Settings{
+		Invitation: auth.InvitationSettings{TTL: cfg.Invitation.TTL, LinkBase: cfg.Invitation.LinkBase},
 		CodeSettings: auth.CodeSettings{
 			TTL:            cfg.ConfirmationCode.ExpiresInSeconds,
 			ResendInterval: cfg.ConfirmationCode.ResendAfterSeconds,
@@ -163,14 +176,20 @@ func newRouter(pool *pgxpool.Pool, lg *slog.Logger, cfg *config.Config) (*http.S
 	validate := validation.NewValidator()
 	authMiddleware := middleware.NewAuth(tokenManager)
 	handlers := []rest.ServiceHandler{
+		admin.NewHandler(authService, validate, authMiddleware, lg),
 		auth.NewHandler(validate, lg, authService),
 		account.NewHandler(userRepo, passwordService, authMiddleware, lg),
+		account.NewEmailHandler(pool, authMiddleware, cfg.ConfirmationCode, hasher, sender),
 		profilehttp.NewHandler(profileService, authMiddleware, lg),
 		requests.NewHandler(requestService, authMiddleware, lg),
 		catalog.NewHandler(catalogService, authMiddleware, lg),
 		curator.NewHandler(curatorService, authMiddleware, lg),
 		chat.NewHandler(chatService, authMiddleware, lg),
 		workspaces.NewHandler(workspaceService, authMiddleware, lg),
+		workspaces.NewMaterialHandler(pool, files, authMiddleware),
+		dashboard.NewHandler(pool, authMiddleware),
+		notifications.NewHandler(pool, authMiddleware),
+		settings.NewHandler(pool, files, authMiddleware),
 		tasks.NewHandler(taskService, authMiddleware, lg),
 	}
 

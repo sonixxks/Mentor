@@ -88,6 +88,7 @@ func (noTx) ExecuteInTransaction(ctx context.Context, f func(context.Context) er
 type mailbox struct {
 	mu    sync.Mutex
 	codes map[string]string
+	links map[string]string
 	sent  int
 }
 
@@ -101,6 +102,14 @@ func (b *mailbox) SendVerificationCode(_ context.Context, email, code string) er
 
 func (b *mailbox) SendPasswordResetCode(ctx context.Context, email, code string) error {
 	return b.SendVerificationCode(ctx, email, code)
+}
+
+func (b *mailbox) SendCuratorInvitation(_ context.Context, email, link string) error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.links[email] = link
+	b.sent++
+	return nil
 }
 
 func (b *mailbox) last(email string) string {
@@ -126,7 +135,7 @@ func newEnv(t *testing.T) env {
 		t.Fatal(err)
 	}
 	users := &memUsers{recs: map[string]user.UserRecord{}}
-	box := &mailbox{codes: map[string]string{}}
+	box := &mailbox{codes: map[string]string{}, links: map[string]string{}}
 
 	svc := auth.NewService(auth.ServiceDeps{
 		Users:         users,
@@ -142,6 +151,9 @@ func newEnv(t *testing.T) env {
 
 		PasswordResets: memory.NewPasswordResetStore(),
 		ResetMailer:    box,
+
+		Invitations:      memory.NewInvitationStore(),
+		InvitationMailer: box,
 	}, auth.Settings{
 		CodeSettings: auth.CodeSettings{
 			// Короткий интервал, чтобы проверить повторную отправку без долгого ожидания.
@@ -149,6 +161,7 @@ func newEnv(t *testing.T) env {
 			HashSecret: []byte("0123456789abcdef0123456789abcdef"),
 		},
 		RefreshTokenSettings: auth.NewRefreshTokenSettings(24*time.Hour, 720*time.Hour),
+		Invitation:           auth.InvitationSettings{TTL: 48 * time.Hour, LinkBase: "http://front.test/invitation"},
 	})
 	return env{svc: svc, users: users, mail: box}
 }

@@ -17,7 +17,10 @@ make run
 - **Коды и сессии.** Коды подтверждения почты и сброса пароля (`CODE_*`) и refresh-токены (`REFRESH_*`)
   пока хранятся в памяти процесса (`internal/platform/memory`): после перезапуска сервера нужно войти заново.
   По контракту в проде это Redis — достаточно реализовать интерфейсы из `internal/auth`.
-- **Почта.** Письма с кодами пока не отправляются, а пишутся в лог сервера (`platform/mailer.LogMailer`).
+- **Почта.** Письма с кодами и приглашениями пока не отправляются, а пишутся в лог сервера (`platform/mailer.LogMailer`).
+- **Кураторы и администраторы.** Куратора приглашает администратор (`POST /admin/curators`): в письме ссылка
+  `INVITATION_LINK_BASE?token=...` на 48 часов, по ней куратор задаёт пароль (`POST /auth/invitation/accept`).
+  Аккаунты администраторов заводятся вне API — вставкой в `users` с ролью `admin` и bcrypt-хэшем пароля.
 - **Загруженные файлы** (документы для верификации) лежат в `UPLOADS_DIR` и раздаются по `GET /uploads/...`;
   `UPLOADS_BASE_URL` — адрес, по которому их увидит фронтенд.
 
@@ -40,14 +43,15 @@ TEST_DATABASE_URL=postgres://user:pass@127.0.0.1:5432/mentor_test?sslmode=disabl
 
 | Пакет | Что делает | Ручки |
 |---|---|---|
-| `internal/auth` | регистрация с кодом из письма, вход, refresh-токены, восстановление пароля | `/auth/register`, `/auth/verify-email`, `/auth/resend-code`, `/auth/login`, `/auth/refresh`, `/auth/password/*` |
+| `internal/auth` | регистрация с кодом из письма, вход, refresh-токены, восстановление пароля | `/auth/register`, `/auth/verify-email`, `/auth/resend-code`, `/auth/login`, `/auth/refresh`, `/auth/password/*`, `/auth/invitation/accept` |
 | `internal/account` | данные аккаунта | `GET /users/me` |
+| `internal/admin` | приглашение кураторов администратором | `POST /admin/curators` |
 | `internal/profile` | профиль: создание при регистрации, анкета по шагам с проверками по ролям, материалы для верификации (ручки — в `profile/profilehttp`) | `GET/PATCH /profiles/me`, `POST /profiles/me/verification-assets`, `DELETE /profiles/me/verification-assets/{assetId}` |
 | `internal/workspaces` | список пар пользователя и дашборд пары | `GET /workspaces`, `GET /workspaces/{id}` |
 | `internal/matching` | процент совместимости по формуле из контракта | — (используют каталог и заявки) |
 | `internal/requests` | заявки на менторство: матрица статусов v1.2, лимиты, создание пары | `POST /requests`, `GET /requests/my`, `PATCH /requests/{id}/status`, `GET/POST /curator/requests` |
 | `internal/catalog` | каталог наставников с фильтрами, карточка, отзывы, словарь навыков | `GET /mentors`, `GET /mentors/{id}`, `GET /mentors/{id}/reviews`, `GET /skills` |
-| `internal/curator` | панель куратора: «светофор» пар, статус пары, сообщение паре, очереди помощи и верификации | `/curator/workspaces*`, `/curator/profiles*` |
+| `internal/curator` | панель куратора: «светофор» пар с темой пары, статус пары, сообщение паре, очереди помощи и верификации | `/curator/workspaces*`, `/curator/profiles*` (кандидаты для ручного подбора — в `internal/catalog`) |
 | `internal/chat` | чат внутри пары | `GET/POST /workspaces/{id}/messages`, `POST /workspaces/{id}/messages/read` |
 | `internal/notifications` | запись уведомлений (модули пишут их в своих транзакциях) | — |
 

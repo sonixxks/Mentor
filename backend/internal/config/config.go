@@ -9,13 +9,29 @@ import (
 	"github.com/ilyakaznacheev/cleanenv"
 )
 
+type SMTP struct {
+	Host     string `env:"SMTP_HOST"`
+	Port     string `env:"SMTP_PORT" env-default:"587"`
+	Username string `env:"SMTP_USERNAME"`
+	Password string `env:"SMTP_PASSWORD"`
+	From     string `env:"SMTP_FROM"`
+}
+
 type Config struct {
+	SMTP             SMTP
 	App              App
 	DB               DB
 	JWT              JWT
 	ConfirmationCode ConfirmationCode
 	RefreshTokens    RefreshTokens
 	Uploads          Uploads
+	Invitation       Invitation
+}
+
+// Invitation — приглашения кураторов: срок жизни ссылки и страница фронтенда, на которую она ведёт.
+type Invitation struct {
+	TTL      time.Duration `env:"INVITATION_TTL" env-default:"48h"`
+	LinkBase string        `env:"INVITATION_LINK_BASE" env-default:"http://localhost:5173/invitation"`
 }
 
 // Uploads — загруженные файлы хранятся на диске и раздаются по /uploads/.

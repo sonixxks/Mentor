@@ -31,6 +31,10 @@ func (f *fakeRepo) ListReviews(context.Context, uuid.UUID, int, int) ([]Review, 
 
 func (f *fakeRepo) ListSkills(context.Context, SkillQuery) ([]string, error) { return nil, nil }
 
+func (f *fakeRepo) StudentByProfile(context.Context, uuid.UUID) (uuid.UUID, error) {
+	return uuid.New(), nil
+}
+
 type fakeMatcher struct {
 	percents map[uuid.UUID]int
 	complete bool
@@ -45,6 +49,11 @@ func (m fakeMatcher) Match(_ context.Context, _ uuid.UUID, ids []uuid.UUID) (map
 		out[id] = MatchInfo{Percent: m.percents[id]}
 	}
 	return out, true, nil
+}
+
+func (m fakeMatcher) MatchAny(ctx context.Context, studentID uuid.UUID, ids []uuid.UUID) (map[uuid.UUID]MatchInfo, error) {
+	out, _, err := fakeMatcher{percents: m.percents, complete: true}.Match(ctx, studentID, ids)
+	return out, err
 }
 
 func threeMentors() ([]MentorSummary, map[uuid.UUID]int) {
@@ -129,5 +138,23 @@ func TestPaginate(t *testing.T) {
 	}
 	if got := paginate(list, 2, 10); len(got) != 0 {
 		t.Fatalf("beyond end = %v", got)
+	}
+}
+
+func TestCandidates(t *testing.T) {
+	mentors, percents := threeMentors()
+	repo := &fakeRepo{mentors: mentors}
+	// Анкета ученика не заполнена — куратору совместимость всё равно нужна.
+	svc := NewService(repo, fakeMatcher{percents: percents, complete: false})
+
+	list, err := svc.Candidates(context.Background(), uuid.New())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !repo.got.HasFreeSlots || repo.got.Limit != 0 {
+		t.Fatalf("filter = %+v, want all mentors with free slots", repo.got)
+	}
+	if len(list) != 3 || list[0].FirstName != "B" || list[1].FirstName != "C" || list[0].Match == nil {
+		t.Fatalf("candidates = %+v", list)
 	}
 }

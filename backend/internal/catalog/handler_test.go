@@ -35,6 +35,10 @@ func (f *fakeService) ListReviews(context.Context, uuid.UUID, int, int) ([]Revie
 	return nil, 0, nil
 }
 
+func (f *fakeService) Candidates(context.Context, uuid.UUID) ([]MentorSummary, error) {
+	return []MentorSummary{{ID: uuid.New(), FirstName: "Иван", Match: &MatchInfo{Percent: 80}}}, nil
+}
+
 func (f *fakeService) ListSkills(_ context.Context, q SkillQuery) ([]string, error) {
 	f.skills = q
 	return nil, nil
@@ -106,4 +110,8 @@ func TestHandlerMentorAndSkills(t *testing.T) {
 	if svc.skills.Query != "py" || !svc.skills.Popular || svc.skills.Limit != 5 {
 		t.Fatalf("skills query = %+v", svc.skills)
 	}
+}
+
+func (f *fakeService) Recommendations(context.Context, uuid.UUID) ([]MentorSummary, error) {
+	return nil, nil
 }

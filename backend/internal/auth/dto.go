@@ -58,3 +58,14 @@ type ResetPasswordRequest struct {
 	Code        string `json:"code" validate:"required,len=6,numeric"`
 	NewPassword string `json:"new_password" validate:"required,min=8,max=72"`
 }
+
+type InviteCuratorRequest struct {
+	FirstName string `json:"first_name" validate:"required,max=255"`
+	LastName  string `json:"last_name" validate:"required,max=255"`
+	Email     string `json:"email" validate:"required,email,max=255"`
+}
+
+type AcceptInvitationRequest struct {
+	Token       string `json:"token" validate:"required"`
+	NewPassword string `json:"new_password" validate:"required,min=8,max=72"`
+}

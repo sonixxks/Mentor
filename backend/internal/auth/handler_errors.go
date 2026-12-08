@@ -90,6 +90,12 @@ func mapError(err error) (int, httpx.ErrorResponse) {
 			Message:   "попытки ввода кода исчерпаны, запросите новый код",
 		}
 
+	case errors.Is(err, ErrInvitationInvalid):
+		return http.StatusBadRequest, httpx.ErrorResponse{
+			ErrorCode: httpx.ErrInvalidToken,
+			Message:   ErrInvitationInvalid.Error(),
+		}
+
 	case errors.Is(err, ErrRefreshTokenNotFound):
 		return http.StatusUnauthorized, httpx.ErrorResponse{
 			ErrorCode: httpx.ErrUnauthorized,

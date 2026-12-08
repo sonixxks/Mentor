@@ -45,15 +45,33 @@ func (r *Repository) Match(ctx context.Context, studentID uuid.UUID, mentorIDs [
 		return nil, false, nil
 	}
 
-	mentors, err := r.mentors(ctx, mentorIDs)
+	out, err := r.matchMentors(ctx, st.Student, mentorIDs)
 	if err != nil {
 		return nil, false, err
 	}
+	return out, true, nil
+}
+
+// MatchAny — совместимость, даже если анкета ученика заполнена не до конца
+// (ручной подбор куратора: недостающие поля просто дают меньше баллов).
+func (r *Repository) MatchAny(ctx context.Context, studentID uuid.UUID, mentorIDs []uuid.UUID) (map[uuid.UUID]Info, error) {
+	students, err := r.students(ctx, []uuid.UUID{studentID})
+	if err != nil {
+		return nil, err
+	}
+	return r.matchMentors(ctx, students[studentID].Student, mentorIDs)
+}
+
+func (r *Repository) matchMentors(ctx context.Context, st Student, mentorIDs []uuid.UUID) (map[uuid.UUID]Info, error) {
+	mentors, err := r.mentors(ctx, mentorIDs)
+	if err != nil {
+		return nil, err
+	}
 	out := make(map[uuid.UUID]Info, len(mentors))
 	for id, m := range mentors {
-		out[id] = Calculate(st.Student, m)
+		out[id] = Calculate(st, m)
 	}
-	return out, true, nil
+	return out, nil
 }
 
 // MatchStudents — совместимость учеников с наставником (входящие заявки наставника).

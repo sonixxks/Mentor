@@ -10,8 +10,11 @@ import (
 )
 
 type Repository interface {
+	ReviewMeeting(ctx context.Context, actor authctx.Principal, id uuid.UUID, in ReviewInput) (Review, error)
+	SaveMeeting(ctx context.Context, actor authctx.Principal, id uuid.UUID, in MeetingInput, create bool) (Meeting, error)
 	List(ctx context.Context, actor authctx.Principal, limit, offset int) ([]WorkspaceRecord, int, error)
 	Get(ctx context.Context, actor authctx.Principal, id uuid.UUID) (DetailRecord, error)
+	GetMeetings(ctx context.Context, actor authctx.Principal, id uuid.UUID) ([]MeetingRecord, error)
 }
 
 type Service struct {
@@ -20,6 +23,30 @@ type Service struct {
 
 func NewService(repo Repository) *Service {
 	return &Service{repo: repo}
+}
+
+func (s *Service) GetMeetings(ctx context.Context, actor authctx.Principal, id uuid.UUID) ([]Meeting, error) {
+	if actor.Role != user.Student && actor.Role != user.Mentor {
+		return nil, ErrForbidden
+	}
+	records, err := s.repo.GetMeetings(ctx, actor, id)
+	if err != nil {
+		return nil, err
+	}
+
+	meetings := make([]Meeting, len(records))
+	for i, record := range records {
+		meetings[i] = Meeting{
+			ID:             record.ID,
+			WorkspaceID:    record.WorkspaceID,
+			Title:          record.Title,
+			Start:          record.Start,
+			End:            record.End,
+			JitsiLink:      record.JitsiLink,
+			MyReviewRating: record.MyReviewRating,
+		}
+	}
+	return meetings, nil
 }
 
 func (s *Service) List(ctx context.Context, actor authctx.Principal, limit, offset int) ([]Summary, int, error) {
@@ -78,4 +105,12 @@ func summarize(record WorkspaceRecord, role user.Role, now time.Time) Summary {
 		summary.InactiveDays = &days
 	}
 	return summary
+}
+
+func (s *Service) SaveMeeting(ctx context.Context, actor authctx.Principal, id uuid.UUID, in MeetingInput, create bool) (Meeting, error) {
+	return s.repo.SaveMeeting(ctx, actor, id, in, create)
+}
+
+func (s *Service) ReviewMeeting(ctx context.Context, actor authctx.Principal, id uuid.UUID, in ReviewInput) (Review, error) {
+	return s.repo.ReviewMeeting(ctx, actor, id, in)
 }
