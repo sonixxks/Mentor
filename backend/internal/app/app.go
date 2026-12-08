@@ -28,6 +28,7 @@ import (
 	"github.com/sonixxks/Mentor/backend/internal/platform/validation"
 	"github.com/sonixxks/Mentor/backend/internal/profile"
 	"github.com/sonixxks/Mentor/backend/internal/profile/profilehttp"
+	"github.com/sonixxks/Mentor/backend/internal/profile/settings"
 	"github.com/sonixxks/Mentor/backend/internal/requests"
 	"github.com/sonixxks/Mentor/backend/internal/tasks"
 	"github.com/sonixxks/Mentor/backend/internal/transport/rest"
@@ -181,6 +182,7 @@ func newRouter(pool *pgxpool.Pool, lg *slog.Logger, cfg *config.Config) (*http.S
 		workspaces.NewMaterialHandler(pool, files, authMiddleware),
 		dashboard.NewHandler(pool, authMiddleware),
 		notifications.NewHandler(pool, authMiddleware),
+		settings.NewHandler(pool, files, authMiddleware),
 		tasks.NewHandler(taskService, authMiddleware, lg),
 	}
 
