@@ -196,6 +196,12 @@ func TestHandlerCuratorQueue(t *testing.T) {
 		t.Fatalf("curator must see the full student: %s", rec.Body)
 	}
 
+	// Администратор работает с очередью как куратор.
+	rec = srv.do(t, user.Admin, http.MethodGet, "/curator/requests", "")
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"student_full"`) {
+		t.Fatalf("admin queue: %d %s", rec.Code, rec.Body)
+	}
+
 	if rec := srv.do(t, user.Mentor, http.MethodGet, "/curator/requests", ""); rec.Code != http.StatusForbidden {
 		t.Fatalf("mentor on curator queue: status = %d", rec.Code)
 	}

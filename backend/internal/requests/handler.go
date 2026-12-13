@@ -33,10 +33,10 @@ func NewHandler(svc RequestService, auth *middleware.Auth, log *slog.Logger) *Ha
 func (h *Handler) Register(mux *http.ServeMux) {
 	mux.Handle("POST /requests", h.auth.Require(h.create, user.Student))
 	mux.Handle("GET /requests/my", h.auth.Require(h.listMine, user.Student, user.Mentor))
-	mux.Handle("PATCH /requests/{id}/status", h.auth.Require(h.changeStatus, user.Student, user.Mentor, user.Curator))
+	mux.Handle("PATCH /requests/{id}/status", h.auth.Require(h.changeStatus, user.Student, user.Mentor, user.Curator, user.Admin))
 
-	mux.Handle("GET /curator/requests", h.auth.Require(h.listForCurator, user.Curator))
-	mux.Handle("POST /curator/requests", h.auth.Require(h.createByCurator, user.Curator))
+	mux.Handle("GET /curator/requests", h.auth.Require(h.listForCurator, user.Curator, user.Admin))
+	mux.Handle("POST /curator/requests", h.auth.Require(h.createByCurator, user.Curator, user.Admin))
 }
 
 func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
@@ -199,7 +199,12 @@ func (h *Handler) sendError(w http.ResponseWriter, err error) {
 	}
 }
 
+// actorFrom — пользователь из токена. Администратор в заявках действует как куратор.
 func actorFrom(r *http.Request) Actor {
 	p, _ := middleware.PrincipalFrom(r.Context())
-	return Actor{UserID: p.UserID, Role: p.Role}
+	role := p.Role
+	if role == user.Admin {
+		role = user.Curator
+	}
+	return Actor{UserID: p.UserID, Role: role}
 }
