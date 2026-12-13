@@ -36,7 +36,7 @@ func TestCreateCurator(t *testing.T) {
 
 	do := func(inv *fakeInviter, role user.Role, body string) *httptest.ResponseRecorder {
 		mux := http.NewServeMux()
-		NewHandler(inv, validation.NewValidator(), middleware.NewAuth(tokens), slog.New(slog.NewTextHandler(io.Discard, nil))).Register(mux)
+		NewHandler(inv, nil, validation.NewValidator(), middleware.NewAuth(tokens), slog.New(slog.NewTextHandler(io.Discard, nil))).Register(mux)
 		token, _, _ := tokens.IssueAccessToken(uuid.New(), role)
 		req := httptest.NewRequest(http.MethodPost, "/admin/curators", strings.NewReader(body))
 		req.Header.Set("Authorization", "Bearer "+token)

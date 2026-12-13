@@ -176,7 +176,7 @@ func newRouter(pool *pgxpool.Pool, lg *slog.Logger, cfg *config.Config) (*http.S
 	validate := validation.NewValidator()
 	authMiddleware := middleware.NewAuth(tokenManager)
 	handlers := []rest.ServiceHandler{
-		admin.NewHandler(authService, validate, authMiddleware, lg),
+		admin.NewHandler(authService, admin.NewUsersRepository(pool), validate, authMiddleware, lg),
 		auth.NewHandler(validate, lg, authService),
 		account.NewHandler(userRepo, passwordService, authMiddleware, lg),
 		account.NewEmailHandler(pool, authMiddleware, cfg.ConfirmationCode, hasher, sender),
