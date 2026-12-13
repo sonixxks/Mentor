@@ -21,6 +21,9 @@ make run
 - **Кураторы и администраторы.** Куратора приглашает администратор (`POST /admin/curators`): в письме ссылка
   `INVITATION_LINK_BASE?token=...` на 48 часов, по ней куратор задаёт пароль (`POST /auth/invitation/accept`).
   Аккаунты администраторов заводятся вне API — вставкой в `users` с ролью `admin` и bcrypt-хэшем пароля.
+  Администратор видит разделы куратора и работает в них с правами куратора.
+- **Вход через Яндекс** (`POST /auth/yandex`) включается ключами приложения `YANDEX_CLIENT_ID` и `YANDEX_CLIENT_SECRET`
+  (oauth.yandex.ru); без них ручка отвечает 503. Аккаунт ищется по Яндекс ID, затем по почте.
 - **Загруженные файлы** (документы для верификации) лежат в `UPLOADS_DIR` и раздаются по `GET /uploads/...`;
   `UPLOADS_BASE_URL` — адрес, по которому их увидит фронтенд.
 
@@ -43,9 +46,9 @@ TEST_DATABASE_URL=postgres://user:pass@127.0.0.1:5432/mentor_test?sslmode=disabl
 
 | Пакет | Что делает | Ручки |
 |---|---|---|
-| `internal/auth` | регистрация с кодом из письма, вход, refresh-токены, восстановление пароля | `/auth/register`, `/auth/verify-email`, `/auth/resend-code`, `/auth/login`, `/auth/refresh`, `/auth/password/*`, `/auth/invitation/accept` |
+| `internal/auth` | регистрация с кодом из письма, вход, refresh-токены, восстановление пароля | `/auth/register`, `/auth/verify-email`, `/auth/resend-code`, `/auth/login`, `/auth/refresh`, `/auth/password/*`, `/auth/invitation/accept`, `/auth/yandex` |
 | `internal/account` | данные аккаунта | `GET /users/me` |
-| `internal/admin` | приглашение кураторов администратором | `POST /admin/curators` |
+| `internal/admin` | кабинет администратора: список пользователей и приглашение кураторов | `GET /admin/users`, `POST /admin/curators` |
 | `internal/profile` | профиль: создание при регистрации, анкета по шагам с проверками по ролям, материалы для верификации (ручки — в `profile/profilehttp`) | `GET/PATCH /profiles/me`, `POST /profiles/me/verification-assets`, `DELETE /profiles/me/verification-assets/{assetId}` |
 | `internal/workspaces` | список пар пользователя и дашборд пары | `GET /workspaces`, `GET /workspaces/{id}` |
 | `internal/matching` | процент совместимости по формуле из контракта | — (используют каталог и заявки) |

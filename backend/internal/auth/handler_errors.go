@@ -90,6 +90,18 @@ func mapError(err error) (int, httpx.ErrorResponse) {
 			Message:   "попытки ввода кода исчерпаны, запросите новый код",
 		}
 
+	case errors.Is(err, ErrRoleRequired):
+		return http.StatusConflict, httpx.ErrorResponse{ErrorCode: httpx.ErrRoleRequired, Message: ErrRoleRequired.Error()}
+
+	case errors.Is(err, ErrYandexCode):
+		return http.StatusBadRequest, httpx.ErrorResponse{ErrorCode: httpx.ErrInvalidCode, Message: ErrYandexCode.Error()}
+
+	case errors.Is(err, ErrYandexNoEmail):
+		return http.StatusBadRequest, httpx.ErrorResponse{ErrorCode: httpx.ErrValidation, Message: ErrYandexNoEmail.Error()}
+
+	case errors.Is(err, ErrYandexDisabled):
+		return http.StatusServiceUnavailable, httpx.ErrorResponse{ErrorCode: httpx.ErrInternal, Message: ErrYandexDisabled.Error()}
+
 	case errors.Is(err, ErrInvitationInvalid):
 		return http.StatusBadRequest, httpx.ErrorResponse{
 			ErrorCode: httpx.ErrInvalidToken,

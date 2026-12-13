@@ -26,8 +26,8 @@ type TransactionManager interface {
 func (r *Repository) Create(ctx context.Context, userRecord UserRecord) (User, error) {
 
 	u := userRecord.User
-	err := r.transactions.Executor(ctx).QueryRow(ctx, `INSERT INTO users(email,password_hash,role,consent_at)
-VALUES ($1,$2,$3,$4) RETURNING id, created_at`, u.Email, userRecord.Hash, u.Role, u.ConsentAt).Scan(&u.ID, &u.CreatedAt)
+	err := r.transactions.Executor(ctx).QueryRow(ctx, `INSERT INTO users(email,password_hash,role,consent_at,yandex_id)
+VALUES ($1,$2,$3,$4,$5) RETURNING id, created_at`, u.Email, userRecord.Hash, u.Role, u.ConsentAt, u.YandexID).Scan(&u.ID, &u.CreatedAt)
 	var pgErr *pgconn.PgError
 	if errors.As(err, &pgErr) && pgErr.Code == "23505" && pgErr.ConstraintName == "users_email_key" {
 		return User{}, ErrEmailTaken
@@ -58,6 +58,29 @@ func (r *Repository) FindByID(ctx context.Context, id uuid.UUID) (UserRecord, er
 // UpdatePassword меняет хэш пароля и время его смены.
 func (r *Repository) UpdatePassword(ctx context.Context, id uuid.UUID, hash string) error {
 	tag, err := r.transactions.Executor(ctx).Exec(ctx, `UPDATE users SET password_hash=$2, password_changed_at=now() WHERE id=$1`, id, hash)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrUserNotFound
+	}
+	return nil
+}
+
+// FindByYandexID — аккаунт, привязанный к Яндекс ID.
+func (r *Repository) FindByYandexID(ctx context.Context, yandexID string) (UserRecord, error) {
+	var rec UserRecord
+	u := &rec.User
+	err := r.transactions.Executor(ctx).QueryRow(ctx, `SELECT id,email,role,yandex_id,consent_at,password_changed_at,created_at,password_hash FROM users WHERE yandex_id=$1`, yandexID).Scan(&u.ID, &u.Email, &u.Role, &u.YandexID, &u.ConsentAt, &u.PasswordChangedAt, &u.CreatedAt, &rec.Hash)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return UserRecord{}, ErrUserNotFound
+	}
+	return rec, err
+}
+
+// SetYandexID привязывает Яндекс ID к существующему аккаунту.
+func (r *Repository) SetYandexID(ctx context.Context, id uuid.UUID, yandexID string) error {
+	tag, err := r.transactions.Executor(ctx).Exec(ctx, `UPDATE users SET yandex_id=$2 WHERE id=$1`, id, yandexID)
 	if err != nil {
 		return err
 	}

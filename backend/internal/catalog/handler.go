@@ -39,7 +39,7 @@ func (h *Handler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /skills", h.listSkills)
 
 	// Ручной подбор куратора (живёт здесь, потому что отдаёт карточки каталога).
-	mux.Handle("GET /curator/profiles/{id}/candidates", h.auth.Require(h.candidates, user.Curator))
+	mux.Handle("GET /curator/profiles/{id}/candidates", h.auth.Require(h.candidates, user.Curator, user.Admin))
 }
 
 func (h *Handler) candidates(w http.ResponseWriter, r *http.Request) {

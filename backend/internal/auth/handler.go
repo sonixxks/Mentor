@@ -34,6 +34,7 @@ type AuthService interface {
 	VerifyResetCode(ctx context.Context, req VerifyResetCodeRequest) error
 	ResetPassword(ctx context.Context, req ResetPasswordRequest) (TokenPair, error)
 	AcceptInvitation(ctx context.Context, req AcceptInvitationRequest) (TokenPair, error)
+	LoginWithYandex(ctx context.Context, req YandexLoginRequest) (TokenPair, bool, error)
 }
 
 func (h *AuthHandler) handleRegister(w http.ResponseWriter, r *http.Request) {
@@ -114,6 +115,32 @@ func (h *AuthHandler) Register(mux *http.ServeMux) {
 
 	//Curator invitation
 	mux.HandleFunc("POST /auth/invitation/accept", h.handleAcceptInvitation)
+
+	//Yandex ID
+	mux.HandleFunc("POST /auth/yandex", h.handleYandex)
+}
+
+// handleYandex: 200 — вход в существующий аккаунт, 201 — аккаунт создан.
+func (h *AuthHandler) handleYandex(w http.ResponseWriter, r *http.Request) {
+	var req YandexLoginRequest
+	if !httpx.ReadBodyWithLimit(w, r, &req) {
+		return
+	}
+	req.Code = strings.TrimSpace(req.Code)
+	if err := h.validate.Struct(req); err != nil {
+		httpx.SendValidationErrors(w, err, http.StatusBadRequest)
+		return
+	}
+	pair, created, err := h.authService.LoginWithYandex(r.Context(), req)
+	if err != nil {
+		h.writeError(w, r, "yandex", err)
+		return
+	}
+	status := http.StatusOK
+	if created {
+		status = http.StatusCreated
+	}
+	httpx.SendJSON(w, status, TokenResponse{AccessToken: pair.AccessToken, RefreshToken: pair.RefreshToken})
 }
 
 func (h *AuthHandler) handleAcceptInvitation(w http.ResponseWriter, r *http.Request) {

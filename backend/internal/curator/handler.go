@@ -36,7 +36,8 @@ func NewHandler(svc CuratorService, auth *middleware.Auth, log *slog.Logger) *Ha
 // Register: все ручки только для куратора. Очередь заявок (/curator/requests)
 // живёт в модуле requests.
 func (h *Handler) Register(mux *http.ServeMux) {
-	curatorOnly := func(f http.HandlerFunc) http.Handler { return h.auth.Require(f, user.Curator) }
+	// Администратор видит разделы куратора и действует с теми же правами.
+	curatorOnly := func(f http.HandlerFunc) http.Handler { return h.auth.Require(f, user.Curator, user.Admin) }
 
 	mux.Handle("GET /curator/workspaces", curatorOnly(h.listWorkspaces))
 	mux.Handle("PATCH /curator/workspaces/{id}/status", curatorOnly(h.setWorkspaceStatus))

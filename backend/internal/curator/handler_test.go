@@ -70,6 +70,9 @@ func TestHandlerWorkspaces(t *testing.T) {
 		}
 	}
 
+	if rec := serve(t, svc, user.Admin, http.MethodGet, "/curator/workspaces", ""); rec.Code != http.StatusOK {
+		t.Fatalf("admin: status = %d", rec.Code)
+	}
 	if rec := serve(t, svc, user.Mentor, http.MethodGet, "/curator/workspaces", ""); rec.Code != http.StatusForbidden {
 		t.Fatalf("mentor: status = %d", rec.Code)
 	}

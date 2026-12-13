@@ -26,6 +26,13 @@ type Config struct {
 	RefreshTokens    RefreshTokens
 	Uploads          Uploads
 	Invitation       Invitation
+	Yandex           Yandex
+}
+
+// Yandex — приложение в Яндекс ID (oauth.yandex.ru). Пустой YANDEX_CLIENT_ID — вход через Яндекс выключен.
+type Yandex struct {
+	ClientID     string `env:"YANDEX_CLIENT_ID"`
+	ClientSecret string `env:"YANDEX_CLIENT_SECRET"`
 }
 
 // Invitation — приглашения кураторов: срок жизни ссылки и страница фронтенда, на которую она ведёт.
