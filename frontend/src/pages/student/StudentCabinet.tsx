@@ -150,7 +150,7 @@ export function StudentCabinet() {
 
       <section className={styles.featured}>
         <Link to={bestUrl} className={styles.featuredAvatar} aria-label={`Профиль: ${bestName}`}>
-          <Avatar name={bestName} size="l" />
+          <Avatar name={bestName} size="l" src={best.avatar_url}/>
         </Link>
 
         <div className={styles.featuredInfo}>

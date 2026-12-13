@@ -67,6 +67,16 @@ function assetsResponse(user: MockUser) {
   }
 }
 
+async function shrinkPhoto(file: File) {
+  const bitmap = await createImageBitmap(file)
+  const scale = Math.min(1, 256 / Math.max(bitmap.width, bitmap.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(bitmap.width * scale)
+  canvas.height = Math.round(bitmap.height * scale)
+  canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+  return canvas.toDataURL('image/jpeg', 0.85)
+}
+
 export const profileHandlers = [
   http.get(`${API}/profiles/me`, ({ request }) => {
     const user = currentUser(request)
@@ -91,6 +101,21 @@ export const profileHandlers = [
     }
     save()
     return HttpResponse.json(profileOf(user))
+  }),
+
+  http.post(`${API}/profiles/me/avatar`, async ({ request }) => {
+    const user = currentUser(request)
+    if (!user) return unauthorized()
+
+    const file = (await request.formData()).get('file')
+    if (!(file instanceof File) || !['image/jpeg', 'image/png'].includes(file.type)) {
+      return error(400, 'VALIDATION_ERROR', 'Загрузите JPG или PNG до 5 МБ')
+    }
+
+    const avatar_url = await shrinkPhoto(file)
+    user.profile.avatar_url = avatar_url
+    save()
+    return HttpResponse.json({ avatar_url })
   }),
 
   http.post(`${API}/profiles/me/verification-assets`, async ({ request }) => {

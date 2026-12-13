@@ -74,7 +74,7 @@ export function CuratorMatchingPage() {
                     setSelectedId(profile.id)
                   }}
                 >
-                  <Avatar name={name} size="m" />
+                  <Avatar name={name} size="m" src={profile.avatar_url} />
                   <span className={styles.itemInfo}>
                     <span className={styles.itemName}>{name}</span>
                     <span className={styles.secondary}>{mainSkill(profile)}</span>

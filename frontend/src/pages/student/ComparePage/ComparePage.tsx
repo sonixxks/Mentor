@@ -78,7 +78,7 @@ export function ComparePage() {
           <div className={clsx(styles.cell, styles.corner)}>{compare.ids.length} из 3 выбрано</div>
           {mentors.map((mentor) => (
             <div key={mentor.id} className={clsx(styles.cell, styles.head)}>
-              <Avatar name={name(mentor)} size="m" />
+              <Avatar name={name(mentor)} size="m" src={mentor.avatar_url}/>
               <div className={styles.headInfo}>
                 <Link to={`/student/mentors/${mentor.id}`} className={styles.name}>
                   {name(mentor)}

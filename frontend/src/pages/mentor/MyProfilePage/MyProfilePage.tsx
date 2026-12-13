@@ -5,7 +5,7 @@ import { updateMyProfile } from '../../../api/profiles'
 import type { ProfileResponse } from '../../../api/profiles'
 import { EmailModal } from '../../../components/EmailModal'
 import { PasswordModal } from '../../../components/PasswordModal'
-import { Avatar } from '../../../components/ui/Avatar'
+import { AvatarUpload } from '../../../components/AvatarUpload'
 import { Button } from '../../../components/ui/Button'
 import { HourGrid } from '../../../components/ui/HourGrid'
 import { Input } from '../../../components/ui/Input'
@@ -141,7 +141,7 @@ function ProfileEditor({ profile }: { profile: ProfileResponse }) {
       <div className={styles.layout}>
         <div className={styles.column}>
           <section className={styles.headCard}>
-            <Avatar name={name} size="l" />
+            <AvatarUpload name={name} src={profile.avatar_url} />
             <div className={styles.headInfo}>
               <span className={styles.name}>{name}</span>
               <span className={styles.secondary}>

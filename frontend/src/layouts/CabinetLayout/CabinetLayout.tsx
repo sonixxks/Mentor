@@ -48,6 +48,7 @@ export function CabinetLayout() {
         <TopBar
           title={title}
           fullName={fullName}
+          avatarUrl={profile.data?.avatar_url}
           onBack={handle?.back ? goBack : undefined}
           notificationsTo={
             role === 'student' || role === 'mentor' ? `/${role}/notifications` : undefined

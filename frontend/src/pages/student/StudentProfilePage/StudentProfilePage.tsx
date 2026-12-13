@@ -5,7 +5,7 @@ import { updateMyProfile } from '../../../api/profiles'
 import type { NotificationPreferences, ProfileResponse } from '../../../api/profiles'
 import { EmailModal } from '../../../components/EmailModal'
 import { PasswordModal } from '../../../components/PasswordModal'
-import { Avatar } from '../../../components/ui/Avatar'
+import { AvatarUpload } from '../../../components/AvatarUpload'
 import { Button } from '../../../components/ui/Button'
 import { Switch } from '../../../components/ui/Switch'
 import { useMe } from '../../../hooks/useMe'
@@ -51,7 +51,7 @@ function Profile({ profile }: { profile: ProfileResponse }) {
       <div className={styles.column}>
         <section className={styles.headCard}>
           <span className={styles.glow} aria-hidden="true" />
-          <Avatar name={name} size="l" />
+          <AvatarUpload name={name} src={profile.avatar_url} />
           <div className={styles.headInfo}>
             <span className={styles.name}>{name}</span>
             <span className={styles.secondary}>{subtitle(profile)}</span>

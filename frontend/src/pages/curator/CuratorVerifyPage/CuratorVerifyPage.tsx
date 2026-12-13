@@ -91,7 +91,7 @@ export function CuratorVerifyPage() {
                   setSelectedId(profile.id)
                 }}
               >
-                <Avatar name={shortName(profile)} size="m" />
+                <Avatar name={shortName(profile)} size="m" src={profile.avatar_url} />
                 <span className={styles.itemInfo}>
                   <span className={styles.itemName}>{fullName(profile)}</span>
                   <span className={styles.secondary}>

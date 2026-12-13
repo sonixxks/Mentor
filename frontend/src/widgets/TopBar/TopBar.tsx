@@ -8,13 +8,14 @@ import styles from './TopBar.module.css'
 type TopBarProps = {
   title: string
   fullName: string
+  avatarUrl?: string | null
   onBack?: () => void
   notificationsTo?: string
 }
 
 const POLL_MS = 30000
 
-export function TopBar({ title, fullName, onBack, notificationsTo }: TopBarProps) {
+export function TopBar({ title, fullName, avatarUrl, onBack, notificationsTo }: TopBarProps) {
   const firstName = fullName.split(' ')[0]
   const counts = useQuery({
     queryKey: ['notifications', 'unread'],
@@ -48,7 +49,7 @@ export function TopBar({ title, fullName, onBack, notificationsTo }: TopBarProps
           </NavLink>
         ) : null}
         <span className={styles.name}>{firstName}</span>
-        <Avatar name={fullName} size="s" />
+        <Avatar name={fullName} src={avatarUrl} size="s" />
       </div>
     </header>
   )

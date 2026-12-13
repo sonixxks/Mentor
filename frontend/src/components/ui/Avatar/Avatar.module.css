@@ -7,6 +7,13 @@
   background: var(--color-bg-navy);
   color: var(--color-text-accent);
   font-family: var(--font-display);
+  overflow: hidden;
+}
+
+.photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .s {

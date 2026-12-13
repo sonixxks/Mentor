@@ -1,0 +1,59 @@
+.wrap {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.photo {
+  position: relative;
+}
+
+.change {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--color-bg-card);
+  border-radius: 50%;
+  background: var(--color-accent-primary);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.change:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.change:disabled {
+  cursor: default;
+}
+
+.change:focus-visible {
+  outline: 2px solid var(--color-accent-light);
+  outline-offset: 2px;
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+.error {
+  max-width: 140px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-danger);
+  text-align: center;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

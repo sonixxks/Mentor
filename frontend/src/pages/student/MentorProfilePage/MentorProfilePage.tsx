@@ -62,7 +62,11 @@ export function MentorProfilePage() {
       <aside className={styles.left}>
         <section className={styles.card}>
           <div className={styles.portrait}>
-            <span className={styles.initials}>{initials}</span>
+            {m.avatar_url ? (
+              <img className={styles.photo} src={m.avatar_url} alt="" />
+            ) : (
+              <span className={styles.initials}>{initials}</span>
+            )}
             <span className={noSlots ? styles.slotsNone : styles.slots}>
               {freeSlotsLabel(m.free_slots)}
             </span>

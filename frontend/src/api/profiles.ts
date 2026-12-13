@@ -95,6 +95,16 @@ export function getMyProfile() {
   return apiFetch<ProfileResponse>('/profiles/me')
 }
 
+export function uploadAvatar(file: File) {
+  const formData = new FormData()
+  formData.append('file', file)
+
+  return apiFetch<{ avatar_url: string }>('/profiles/me/avatar', {
+    method: 'POST',
+    body: formData,
+  })
+}
+
 export function addVerificationAssets(files: File[], links: string[]) {
   const formData = new FormData()
 

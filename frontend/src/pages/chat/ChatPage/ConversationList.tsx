@@ -73,7 +73,7 @@ export function ConversationList({
               className={clsx(styles.item, pair.id === activeId ? styles.itemActive : '')}
               aria-current={pair.id === activeId ? 'page' : undefined}
             >
-              <Avatar name={name} size="m" />
+              <Avatar name={name} size="m" src={pair.partner.avatar_url} />
               <span className={styles.itemInfo}>
                 <span className={styles.itemTop}>
                   <span className={styles.itemName}>{name}</span>

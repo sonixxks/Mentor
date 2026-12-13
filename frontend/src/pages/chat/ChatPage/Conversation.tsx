@@ -120,7 +120,7 @@ export function Conversation({
         <Link to={basePath} className={styles.back} aria-label="Ко всем чатам">
           <ArrowLeft size={20} />
         </Link>
-        <Avatar name={name} size="m" />
+        <Avatar name={name} size="m" src={pair.partner.avatar_url} />
         <div className={styles.headerInfo}>
           <span className={styles.itemName}>{name}</span>
           <span className={styles.itemRole}>{partnerRole}</span>
