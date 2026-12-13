@@ -11,6 +11,7 @@ import { register } from '../../api/auth'
 import { ApiError } from '../../api/client'
 import type { PublicRole } from '../../types'
 import styles from './Auth.module.css'
+import { startYandexAuth, yandexEnabled } from '../../lib/yandex'
 
 type Field = 'lastName' | 'firstName' | 'email' | 'password' | 'repeat' | 'agree'
 type Errors = Partial<Record<Field, string>>
@@ -69,6 +70,14 @@ export function RegisterPage() {
     return next
   }
 
+  function handleYandex() {
+    if (!agree) {
+      setErrors({ agree: 'Нужно согласие с условиями' })
+      return
+    }
+    startYandexAuth(role)
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
@@ -117,6 +126,13 @@ export function RegisterPage() {
           Уже есть аккаунт? <Link to="/login">Войти</Link>
         </p>
       </div>
+
+      {params.get('yandex') === 'new' ? (
+        <p className={styles.hint}>
+          Аккаунта с этой почтой ещё нет. Выберите роль, отметьте согласие с условиями и нажмите
+          «Зарегистрироваться с Яндекс ID».
+        </p>
+      ) : null}
 
       <div className={styles.roles}>
         {ROLE_OPTIONS.map(({ role: value, title, text, icon: Icon }) => (
@@ -211,6 +227,22 @@ export function RegisterPage() {
         <Button type="submit" size="lg" fullWidth disabled={isLoading}>
           {isLoading ? 'Отправляем...' : 'Создать аккаунт'}
         </Button>
+
+        {yandexEnabled ? (
+          <>
+            <div className={styles.divider}>или</div>
+            <Button
+              type="button"
+              variant="secondary"
+              size="lg"
+              fullWidth
+              onClick={handleYandex}
+              disabled={isLoading}
+            >
+              Зарегистрироваться с Яндекс ID
+            </Button>
+          </>
+        ) : null}
       </form>
     </AuthSplit>
   )

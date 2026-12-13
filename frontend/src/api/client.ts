@@ -32,6 +32,7 @@ const PUBLIC_AUTH_PATHS = [
   '/auth/verify-email',
   '/auth/resend-code',
   '/auth/login',
+  '/auth/yandex',
   '/auth/refresh',
   '/auth/password/forgot',
   '/auth/password/verify-code',
