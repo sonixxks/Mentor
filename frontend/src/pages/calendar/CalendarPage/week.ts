@@ -13,7 +13,7 @@ export const PAIR_COLORS = [
   'var(--color-text-on-accent-soft)',
 ]
 
-const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
+export const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
 
 function parse(date: string) {
   return new Date(`${date}T12:00:00Z`)
@@ -80,6 +80,44 @@ export function freeBlocks(
     else blocks.push({ from: hour, to: hour + 1 })
   })
   return blocks
+}
+
+export function monthStart(date: string) {
+  return `${date.slice(0, 7)}-01`
+}
+
+export function addMonths(first: string, months: number) {
+  const value = parse(first)
+  value.setUTCDate(1)
+  value.setUTCMonth(value.getUTCMonth() + months)
+  return value.toISOString().slice(0, 10)
+}
+
+export type MonthDay = {
+  date: string
+  number: number
+  inMonth: boolean
+}
+
+export function monthDays(first: string) {
+  const last = addDays(addMonths(first, 1), -1)
+  const end = addDays(mondayOf(last), 6)
+  const days: MonthDay[] = []
+
+  for (let date = mondayOf(first); date <= end; date = addDays(date, 1)) {
+    days.push({
+      date,
+      number: parse(date).getUTCDate(),
+      inMonth: date.slice(0, 7) === first.slice(0, 7),
+    })
+  }
+
+  return days
+}
+
+export function monthTitle(first: string) {
+  const month = parse(first).toLocaleDateString('ru-RU', { month: 'long', timeZone: 'UTC' })
+  return `${month[0].toUpperCase()}${month.slice(1)} ${parse(first).getUTCFullYear()}`
 }
 
 export function sameDay(iso: string, date: string) {

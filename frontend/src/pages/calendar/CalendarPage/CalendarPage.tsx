@@ -10,6 +10,7 @@ import { MeetingModal } from '../../../components/MeetingModal'
 import { RescheduleModal } from '../../../components/RescheduleModal'
 import { Button } from '../../../components/ui/Button'
 import { Modal } from '../../../components/ui/Modal'
+import { Segmented } from '../../../components/ui/Segmented'
 import { useSession } from '../../../hooks/useSession'
 import { formatMeetingTime, formatTime, isPast, todayEkb } from '../../../lib/dates'
 import { plural } from '../../../lib/plural'
@@ -19,35 +20,54 @@ import {
   HOUR_TO,
   PAIR_COLORS,
   addDays,
+  addMonths,
   dayTitle,
   freeBlocks,
   hourOf,
   mondayOf,
+  monthDays,
+  monthStart,
+  monthTitle,
   placement,
   sameDay,
   weekDays,
   weekTitle,
 } from './week'
+import { MonthGrid } from './MonthGrid'
 import styles from './CalendarPage.module.css'
 
 const HOURS = Array.from({ length: HOUR_TO - HOUR_FROM }, (_, index) => HOUR_FROM + index)
+
+type View = 'week' | 'month'
+
+const VIEWS = [
+  { value: 'week', label: 'Неделя' },
+  { value: 'month', label: 'Месяц' },
+]
 
 export function CalendarPage() {
   const { role } = useSession()
   const isMentor = role === 'mentor'
   const today = todayEkb()
+  const [view, setView] = useState<View>('week')
   const [monday, setMonday] = useState(() => mondayOf(today))
+  const [month, setMonth] = useState(() => monthStart(today))
   const [opened, setOpened] = useState<Meeting | null>(null)
   const [moving, setMoving] = useState<Meeting | null>(null)
   const [choosing, setChoosing] = useState(false)
   const [assignTo, setAssignTo] = useState<string | null>(null)
 
-  const sunday = addDays(monday, 6)
+  const isWeek = view === 'week'
   const days = weekDays(monday)
+  const cells = monthDays(month)
+  const from = isWeek ? monday : cells[0].date
+  const to = isWeek ? addDays(monday, 6) : cells[cells.length - 1].date
+  const listDays = isWeek ? days : cells.filter((cell) => cell.inMonth)
+  const period = isWeek ? 'На этой неделе' : 'В этом месяце'
 
   const calendar = useQuery({
-    queryKey: ['calendar', monday, sunday],
-    queryFn: () => getCalendar(monday, sunday),
+    queryKey: ['calendar', from, to],
+    queryFn: () => getCalendar(from, to),
     placeholderData: keepPreviousData,
   })
   const workspaces = useQuery({ queryKey: ['workspaces'], queryFn: getMyWorkspaces })
@@ -83,6 +103,31 @@ export function CalendarPage() {
       ? (nowHour - HOUR_FROM) * HOUR_PX
       : null
 
+  function shift(step: number) {
+    if (isWeek) setMonday(addDays(monday, step * 7))
+    else setMonth(addMonths(month, step))
+  }
+
+  function goToday() {
+    setMonday(mondayOf(today))
+    setMonth(monthStart(today))
+  }
+
+  function changeView(next: string) {
+    if (next === 'month') {
+      setMonth(monthStart(addDays(monday, 3)))
+      setView('month')
+      return
+    }
+    setMonday(month === monthStart(today) ? mondayOf(today) : mondayOf(month))
+    setView('week')
+  }
+
+  function openWeek(date: string) {
+    setMonday(mondayOf(date))
+    setView('week')
+  }
+
   function assignMeeting() {
     if (pairs.length === 1) setAssignTo(pairs[0].id)
     else setChoosing(true)
@@ -100,24 +145,25 @@ export function CalendarPage() {
           <button
             type="button"
             className={styles.round}
-            aria-label="Предыдущая неделя"
-            onClick={() => setMonday(addDays(monday, -7))}
+            aria-label={isWeek ? 'Предыдущая неделя' : 'Предыдущий месяц'}
+            onClick={() => shift(-1)}
           >
             <ChevronLeft size={16} />
           </button>
-          <span className={styles.weekTitle}>{weekTitle(monday)}</span>
+          <span className={styles.weekTitle}>{isWeek ? weekTitle(monday) : monthTitle(month)}</span>
           <button
             type="button"
             className={styles.round}
-            aria-label="Следующая неделя"
-            onClick={() => setMonday(addDays(monday, 7))}
+            aria-label={isWeek ? 'Следующая неделя' : 'Следующий месяц'}
+            onClick={() => shift(1)}
           >
             <ChevronRight size={16} />
           </button>
         </div>
-        <Button variant="secondary" size="sm" onClick={() => setMonday(mondayOf(today))}>
+        <Button variant="secondary" size="sm" onClick={goToday}>
           Сегодня
         </Button>
+        <Segmented options={VIEWS} value={view} onChange={changeView} />
         {isMentor && pairs.length > 0 ? (
           <Button className={styles.assign} onClick={assignMeeting}>
             + Назначить встречу
@@ -135,108 +181,127 @@ export function CalendarPage() {
       ) : null}
 
       <div className={styles.layout}>
-        <section className={styles.week} aria-label="Неделя" aria-busy={calendar.isFetching}>
-          <div className={styles.daysHead}>
-            {days.map((day) => (
-              <div
-                key={day.date}
-                className={clsx(styles.dayHead, day.date === today ? styles.dayHeadToday : '')}
-              >
-                <span className={styles.weekday}>{day.label}</span>
-                <span className={styles.dayNumber}>{day.number}</span>
-              </div>
-            ))}
-          </div>
-
-          <div className={styles.allDay}>
-            {days.map((day) => (
-              <div key={day.date} className={styles.allDayCell}>
-                {deadlines
-                  .filter((item) => sameDay(item.deadline_at, day.date))
-                  .map((item) => (
-                    <span
-                      key={item.task_id}
-                      className={styles.deadline}
-                      title={`${nameOf(item.workspace_id)}: ${item.title}`}
-                    >
-                      Срок: {item.title}
-                    </span>
-                  ))}
-              </div>
-            ))}
-          </div>
-
-          <div className={styles.grid} style={{ height: HOURS.length * HOUR_PX }}>
-            <div className={styles.hours}>
-              {HOURS.map((hour) => (
-                <span
-                  key={hour}
-                  className={styles.hourLabel}
-                  style={{ top: (hour - HOUR_FROM) * HOUR_PX }}
+        {isWeek ? (
+          <section className={styles.week} aria-label="Неделя" aria-busy={calendar.isFetching}>
+            <div className={styles.daysHead}>
+              {days.map((day) => (
+                <div
+                  key={day.date}
+                  className={clsx(styles.dayHead, day.date === today ? styles.dayHeadToday : '')}
                 >
-                  {hour}:00
-                </span>
-              ))}
-            </div>
-            <div className={styles.lines} aria-hidden="true">
-              {HOURS.map((hour) => (
-                <span key={hour} style={{ top: (hour - HOUR_FROM) * HOUR_PX }} />
+                  <span className={styles.weekday}>{day.label}</span>
+                  <span className={styles.dayNumber}>{day.number}</span>
+                </div>
               ))}
             </div>
 
-            {days.map((day) => (
-              <div
-                key={day.date}
-                className={clsx(styles.column, day.date === today ? styles.columnToday : '')}
-              >
-                {freeBlocks(freeSlots, day.key).map((block) => {
-                  const box = placement(block.from, block.to)
-                  return box ? (
-                    <span key={block.from} className={styles.free} style={box}>
-                      свободно
-                    </span>
-                  ) : null
-                })}
-
-                {meetings
-                  .filter((meeting) => sameDay(meeting.start_time, day.date))
-                  .map((meeting) => {
-                    const start = hourOf(meeting.start_time)
-                    const end = meeting.end_time ? hourOf(meeting.end_time) : start + 1
-                    const box = placement(start, end > start ? end : start + 1)
-                    if (!box) return null
-                    return (
-                      <button
-                        key={meeting.id}
-                        type="button"
-                        className={clsx(
-                          styles.event,
-                          isPast(meeting.end_time ?? meeting.start_time) ? styles.eventPast : '',
-                        )}
-                        style={{ ...box, '--pair': colorOf(meeting.workspace_id) } as CSSProperties}
-                        onClick={() => setOpened(meeting)}
+            <div className={styles.allDay}>
+              {days.map((day) => (
+                <div key={day.date} className={styles.allDayCell}>
+                  {deadlines
+                    .filter((item) => sameDay(item.deadline_at, day.date))
+                    .map((item) => (
+                      <span
+                        key={item.task_id}
+                        className={styles.deadline}
+                        title={`${nameOf(item.workspace_id)}: ${item.title}`}
                       >
-                        <span className={styles.eventTime}>{meetingTime(meeting)}</span>
-                        <span className={styles.eventTitle}>{meeting.title}</span>
-                        <span className={styles.eventWho}>{nameOf(meeting.workspace_id)}</span>
-                      </button>
-                    )
-                  })}
+                        Срок: {item.title}
+                      </span>
+                    ))}
+                </div>
+              ))}
+            </div>
+
+            <div className={styles.grid} style={{ height: HOURS.length * HOUR_PX }}>
+              <div className={styles.hours}>
+                {HOURS.map((hour) => (
+                  <span
+                    key={hour}
+                    className={styles.hourLabel}
+                    style={{ top: (hour - HOUR_FROM) * HOUR_PX }}
+                  >
+                    {hour}:00
+                  </span>
+                ))}
               </div>
-            ))}
+              <div className={styles.lines} aria-hidden="true">
+                {HOURS.map((hour) => (
+                  <span key={hour} style={{ top: (hour - HOUR_FROM) * HOUR_PX }} />
+                ))}
+              </div>
 
-            {nowTop !== null ? (
-              <span
-                className={styles.now}
-                aria-hidden="true"
-                style={{ top: nowTop, '--day': todayIndex } as CSSProperties}
-              />
-            ) : null}
-          </div>
-        </section>
+              {days.map((day) => (
+                <div
+                  key={day.date}
+                  className={clsx(styles.column, day.date === today ? styles.columnToday : '')}
+                >
+                  {freeBlocks(freeSlots, day.key).map((block) => {
+                    const box = placement(block.from, block.to)
+                    return box ? (
+                      <span key={block.from} className={styles.free} style={box}>
+                        свободно
+                      </span>
+                    ) : null
+                  })}
 
-        <section className={styles.agenda} aria-label="Встречи недели">
-          {days.map((day) => {
+                  {meetings
+                    .filter((meeting) => sameDay(meeting.start_time, day.date))
+                    .map((meeting) => {
+                      const start = hourOf(meeting.start_time)
+                      const end = meeting.end_time ? hourOf(meeting.end_time) : start + 1
+                      const box = placement(start, end > start ? end : start + 1)
+                      if (!box) return null
+                      return (
+                        <button
+                          key={meeting.id}
+                          type="button"
+                          className={clsx(
+                            styles.event,
+                            isPast(meeting.end_time ?? meeting.start_time) ? styles.eventPast : '',
+                          )}
+                          style={
+                            { ...box, '--pair': colorOf(meeting.workspace_id) } as CSSProperties
+                          }
+                          onClick={() => setOpened(meeting)}
+                        >
+                          <span className={styles.eventTime}>{meetingTime(meeting)}</span>
+                          <span className={styles.eventTitle}>{meeting.title}</span>
+                          <span className={styles.eventWho}>{nameOf(meeting.workspace_id)}</span>
+                        </button>
+                      )
+                    })}
+                </div>
+              ))}
+
+              {nowTop !== null ? (
+                <span
+                  className={styles.now}
+                  aria-hidden="true"
+                  style={{ top: nowTop, '--day': todayIndex } as CSSProperties}
+                />
+              ) : null}
+            </div>
+          </section>
+        ) : (
+          <MonthGrid
+            days={cells}
+            today={today}
+            meetings={meetings}
+            deadlines={deadlines}
+            busy={calendar.isFetching}
+            colorOf={colorOf}
+            nameOf={nameOf}
+            onOpen={setOpened}
+            onPickDay={openWeek}
+          />
+        )}
+
+        <section
+          className={styles.agenda}
+          aria-label={isWeek ? 'Встречи недели' : 'Встречи месяца'}
+        >
+          {listDays.map((day) => {
             const items = meetings.filter((meeting) => sameDay(meeting.start_time, day.date))
             const dayDeadlines = deadlines.filter((item) => sameDay(item.deadline_at, day.date))
             if (items.length === 0 && dayDeadlines.length === 0) return null
@@ -270,7 +335,7 @@ export function CalendarPage() {
             )
           })}
           {calendar.isSuccess && meetings.length === 0 && deadlines.length === 0 ? (
-            <p className={styles.muted}>На этой неделе встреч и сроков нет.</p>
+            <p className={styles.muted}>{period} встреч и сроков нет.</p>
           ) : null}
         </section>
 
@@ -297,7 +362,7 @@ export function CalendarPage() {
                 </a>
               </>
             ) : (
-              <span className={styles.nextTitle}>На этой неделе встреч больше нет</span>
+              <span className={styles.nextTitle}>{period} встреч больше нет</span>
             )}
           </section>
 

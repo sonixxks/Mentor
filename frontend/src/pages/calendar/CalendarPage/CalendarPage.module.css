@@ -68,7 +68,8 @@
   align-items: start;
 }
 
-.week {
+.week,
+.month {
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--color-border-default);
@@ -240,6 +241,9 @@
 .event:focus-visible,
 .agendaItem:focus-visible,
 .chooseItem:focus-visible,
+.chip:focus-visible,
+.cellNumber:focus-visible,
+.more:focus-visible,
 .round:focus-visible {
   outline: 2px solid var(--color-accent-light);
   outline-offset: 2px;
@@ -280,6 +284,123 @@
   height: 10px;
   border-radius: 50%;
   background: var(--color-danger);
+}
+
+.monthHead,
+.monthGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.monthHead {
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.monthHead .weekday {
+  padding: 10px 8px;
+  text-align: center;
+}
+
+.monthGrid {
+  grid-auto-rows: minmax(112px, auto);
+}
+
+.cell {
+  min-width: 0;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-top: 1px solid var(--color-border-default);
+  border-left: 1px solid var(--color-border-default);
+}
+
+.cell:nth-child(7n + 1) {
+  border-left: none;
+}
+
+.cell:nth-child(-n + 7) {
+  border-top: none;
+}
+
+.cellOut {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.cellToday {
+  background: rgba(0, 89, 255, 0.05);
+}
+
+.cellNumber {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: 400 13px/1 var(--font-display);
+  cursor: pointer;
+}
+
+.cellNumber:hover {
+  background: var(--color-bg-subtle);
+}
+
+.cellOut .cellNumber {
+  color: var(--color-text-muted);
+}
+
+.cellToday .cellNumber {
+  background: var(--color-accent-primary);
+  color: var(--color-text-primary);
+}
+
+.chip {
+  display: block;
+  width: 100%;
+  padding: 3px 8px;
+  overflow: hidden;
+  border: none;
+  border-left: 3px solid var(--pair);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--pair) 22%, transparent);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 15px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: color-mix(in srgb, var(--pair) 32%, transparent);
+}
+
+.chipTime {
+  color: var(--pair);
+}
+
+.more {
+  align-self: flex-start;
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  color: var(--color-text-accent);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.more:hover {
+  color: var(--color-text-primary);
 }
 
 .agenda {
@@ -439,7 +560,8 @@
     margin-left: 0;
   }
 
-  .week {
+  .week,
+  .month {
     display: none;
   }
 
