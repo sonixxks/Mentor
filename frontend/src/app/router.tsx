@@ -16,6 +16,10 @@ const RegisterPage = load(() => import('../pages/auth/RegisterPage'), 'RegisterP
 const VerifyEmailPage = load(() => import('../pages/auth/VerifyEmailPage'), 'VerifyEmailPage')
 const ResetPasswordPage = load(() => import('../pages/auth/ResetPasswordPage'), 'ResetPasswordPage')
 const InvitationPage = load(() => import('../pages/auth/InvitationPage'), 'InvitationPage')
+const YandexCallbackPage = load(
+  () => import('../pages/auth/YandexCallbackPage'),
+  'YandexCallbackPage',
+)
 const OnboardingPage = load(() => import('../pages/onboarding/OnboardingPage'), 'OnboardingPage')
 const LandingPage = load(() => import('../pages/LandingPage'), 'LandingPage')
 const ComingSoonPage = load(() => import('../pages/ComingSoonPage'), 'ComingSoonPage')
@@ -113,6 +117,7 @@ export const router = createBrowserRouter([
       { path: '/verify-email', element: page(<VerifyEmailPage />) },
       { path: '/reset-password', element: page(<ResetPasswordPage />) },
       { path: '/invitation', element: page(<InvitationPage />) },
+      { path: '/auth/yandex', element: page(<YandexCallbackPage />) },
     ],
   },
 

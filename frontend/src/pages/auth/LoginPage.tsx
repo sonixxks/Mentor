@@ -10,6 +10,7 @@ import { pathAfterLogin } from '../../lib/afterLogin'
 import { login, getMyAccount } from '../../api/auth'
 import { ApiError } from '../../api/client'
 import styles from './Auth.module.css'
+import { startYandexAuth, yandexEnabled } from '../../lib/yandex'
 
 type Errors = { email?: string; password?: string; form?: string }
 
@@ -125,14 +126,28 @@ export function LoginPage() {
           <span>Запомнить меня</span>
         </label>
 
-        {errors.form ? (
-          <p className={styles.formError}>{errors.form}</p>
-        ) : null}
+        {errors.form ? <p className={styles.formError}>{errors.form}</p> : null}
 
         <Button type="submit" size="lg" fullWidth disabled={isLoading}>
           {isLoading ? 'Входим...' : 'Войти'}
         </Button>
       </form>
+
+      {yandexEnabled ? (
+        <>
+          <div className={styles.divider}>или</div>
+          <Button
+            type="button"
+            variant="secondary"
+            size="lg"
+            fullWidth
+            onClick={() => startYandexAuth()}
+            disabled={isLoading}
+          >
+            Войти с Яндекс ID
+          </Button>
+        </>
+      ) : null}
 
       <p className={styles.note}>
         Аккаунты кураторов создаёт администратор. Если вы куратор, используйте выданные данные для

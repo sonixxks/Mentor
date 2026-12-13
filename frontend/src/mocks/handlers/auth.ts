@@ -17,6 +17,8 @@ const codeSent = { expires_in_seconds: 600, resend_after_seconds: 60 }
 
 const isBadCode = (code: string) => code === '000000'
 
+const YANDEX_EMAIL = 'yandex@test.ru'
+
 export const authHandlers = [
   http.post(`${API}/auth/register`, async ({ request }) => {
     const body = (await request.json()) as RegisterBody
@@ -58,6 +60,31 @@ export const authHandlers = [
     const user = users.find((item) => item.email === email && item.password === password)
     if (!user) return error(401, 'UNAUTHORIZED', 'Неверная почта или пароль')
     return HttpResponse.json(tokensFor(user))
+  }),
+
+  http.post(`${API}/auth/yandex`, async ({ request }) => {
+    const body = (await request.json()) as {
+      role?: 'student' | 'mentor'
+      terms_accepted?: boolean
+    }
+
+    const existing = users.find((user) => user.email === YANDEX_EMAIL)
+    if (existing) return HttpResponse.json(tokensFor(existing))
+
+    if (!body.role || !body.terms_accepted) {
+      return error(409, 'ROLE_REQUIRED', 'Выберите роль и примите условия, чтобы создать аккаунт')
+    }
+
+    const user: MockUser = {
+      id: crypto.randomUUID(),
+      email: YANDEX_EMAIL,
+      password: '',
+      role: body.role,
+      profile: { first_name: 'Яна', last_name: 'Тестова', onboarding_completed: false },
+    }
+    users.push(user)
+    save()
+    return HttpResponse.json(tokensFor(user), { status: 201 })
   }),
 
   http.post(`${API}/auth/refresh`, async ({ request }) => {

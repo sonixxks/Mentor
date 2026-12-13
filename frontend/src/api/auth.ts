@@ -63,6 +63,20 @@ export function login(data: LoginRequest) {
   })
 }
 
+export type YandexLoginRequest = {
+  code: string
+  redirect_uri: string
+  role?: PublicRole
+  terms_accepted?: boolean
+}
+
+export function loginWithYandex(data: YandexLoginRequest) {
+  return apiFetch<TokenResponse>('/auth/yandex', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  })
+}
+
 export function getMyAccount() {
   return apiFetch<UserMeResponse>('/users/me')
 }
