@@ -26,6 +26,7 @@ import (
 	"github.com/sonixxks/Mentor/backend/internal/platform/postgres"
 	"github.com/sonixxks/Mentor/backend/internal/platform/storage"
 	"github.com/sonixxks/Mentor/backend/internal/platform/validation"
+	"github.com/sonixxks/Mentor/backend/internal/platform/yandex"
 	"github.com/sonixxks/Mentor/backend/internal/profile"
 	"github.com/sonixxks/Mentor/backend/internal/profile/profilehttp"
 	"github.com/sonixxks/Mentor/backend/internal/profile/settings"
@@ -133,6 +134,12 @@ func newRouter(pool *pgxpool.Pool, lg *slog.Logger, cfg *config.Config) (*http.S
 	workspaceRepo := workspaces.NewRepository(pool)
 	matcher := matching.NewRepository(pool)
 
+	// Вход через Яндекс включается, только если заданы ключи приложения.
+	var yandexAuth auth.YandexAuthenticator
+	if cfg.Yandex.ClientID != "" {
+		yandexAuth = yandex.New(cfg.Yandex.ClientID, cfg.Yandex.ClientSecret, "", "")
+	}
+
 	// Сервисы
 	refreshTokens := memory.NewRefreshTokenStore()
 	passwordService := account.NewPasswordService(userRepo, hasher, refreshTokens, transactionManager)
@@ -151,6 +158,8 @@ func newRouter(pool *pgxpool.Pool, lg *slog.Logger, cfg *config.Config) (*http.S
 		ResetMailer:      sender,
 		Invitations:      memory.NewInvitationStore(),
 		InvitationMailer: sender,
+		Yandex:           yandexAuth,
+		YandexUsers:      userRepo,
 	}, auth.Settings{
 		Invitation: auth.InvitationSettings{TTL: cfg.Invitation.TTL, LinkBase: cfg.Invitation.LinkBase},
 		CodeSettings: auth.CodeSettings{

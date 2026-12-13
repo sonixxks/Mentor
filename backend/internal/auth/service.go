@@ -40,6 +40,10 @@ type ServiceDeps struct {
 	// Приглашения кураторов.
 	Invitations      InvitationStore
 	InvitationMailer InvitationMailer
+
+	// Вход через Яндекс ID (nil — вход не настроен).
+	Yandex      YandexAuthenticator
+	YandexUsers YandexUsers
 }
 
 type Service struct {
@@ -59,6 +63,9 @@ type Service struct {
 
 	invitations      InvitationStore
 	invitationMailer InvitationMailer
+
+	yandex      YandexAuthenticator
+	yandexUsers YandexUsers
 
 	settings Settings
 	now      func() time.Time // подменяется в тестах
@@ -82,6 +89,9 @@ func NewService(deps ServiceDeps, settings Settings) *Service {
 
 		invitations:      deps.Invitations,
 		invitationMailer: deps.InvitationMailer,
+
+		yandex:      deps.Yandex,
+		yandexUsers: deps.YandexUsers,
 
 		settings: settings,
 		now:      time.Now,

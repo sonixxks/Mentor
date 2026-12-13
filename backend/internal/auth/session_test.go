@@ -51,6 +51,30 @@ func (m *memUsers) FindByID(_ context.Context, id uuid.UUID) (user.UserRecord, e
 	return user.UserRecord{}, user.ErrUserNotFound
 }
 
+func (m *memUsers) FindByYandexID(_ context.Context, yandexID string) (user.UserRecord, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for _, rec := range m.recs {
+		if rec.User.YandexID != nil && *rec.User.YandexID == yandexID {
+			return rec, nil
+		}
+	}
+	return user.UserRecord{}, user.ErrUserNotFound
+}
+
+func (m *memUsers) SetYandexID(_ context.Context, id uuid.UUID, yandexID string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for email, rec := range m.recs {
+		if rec.User.ID == id {
+			rec.User.YandexID = &yandexID
+			m.recs[email] = rec
+			return nil
+		}
+	}
+	return user.ErrUserNotFound
+}
+
 func (m *memUsers) ExistsByEmail(ctx context.Context, email string) (bool, error) {
 	_, err := m.FindByEmail(ctx, email)
 	return err == nil, nil
@@ -124,7 +148,8 @@ type env struct {
 	mail  *mailbox
 }
 
-func newEnv(t *testing.T) env {
+// newEnv собирает сервис на хранилищах в памяти; opts меняют зависимости (например, добавляют Яндекс).
+func newEnv(t *testing.T, opts ...func(*auth.ServiceDeps)) env {
 	t.Helper()
 	tokens, err := auth.NewTokenManager("0123456789abcdef0123456789abcdef", time.Minute, "test")
 	if err != nil {
@@ -137,7 +162,7 @@ func newEnv(t *testing.T) env {
 	users := &memUsers{recs: map[string]user.UserRecord{}}
 	box := &mailbox{codes: map[string]string{}, links: map[string]string{}}
 
-	svc := auth.NewService(auth.ServiceDeps{
+	deps := auth.ServiceDeps{
 		Users:         users,
 		Profiles:      noProfiles{},
 		Tokens:        tokens,
@@ -154,7 +179,11 @@ func newEnv(t *testing.T) env {
 
 		Invitations:      memory.NewInvitationStore(),
 		InvitationMailer: box,
-	}, auth.Settings{
+	}
+	for _, opt := range opts {
+		opt(&deps)
+	}
+	svc := auth.NewService(deps, auth.Settings{
 		CodeSettings: auth.CodeSettings{
 			// Короткий интервал, чтобы проверить повторную отправку без долгого ожидания.
 			TTL: 10 * time.Minute, ResendInterval: 50 * time.Millisecond, MaxAttempts: 3,

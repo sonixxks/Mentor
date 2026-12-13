@@ -69,3 +69,10 @@ type AcceptInvitationRequest struct {
 	Token       string `json:"token" validate:"required"`
 	NewPassword string `json:"new_password" validate:"required,min=8,max=72"`
 }
+
+type YandexLoginRequest struct {
+	Code          string    `json:"code" validate:"required"`
+	RedirectURI   string    `json:"redirect_uri" validate:"required,url"`
+	Role          user.Role `json:"role,omitempty" validate:"omitempty,oneof=student mentor"`
+	TermsAccepted bool      `json:"terms_accepted,omitempty"`
+}
