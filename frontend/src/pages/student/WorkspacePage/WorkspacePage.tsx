@@ -57,7 +57,7 @@ function PartnerCard({ workspace }: { workspace: WorkspaceDetail }) {
   return (
     <section className={styles.card}>
       <div className={styles.partner}>
-        <Avatar name={name} size="m" />
+        <Avatar name={name} size="m" src={partner.avatar_url}/>
         <div className={styles.partnerInfo}>
           <Link to={`/student/mentors/${partner.id}`} className={styles.partnerName}>
             {name}

@@ -36,7 +36,7 @@ function RequestItem({ request, busy, onCancel, onAccept }: RequestItemProps) {
   return (
     <article className={styles.item}>
       <div className={styles.head}>
-        <Avatar name={name} size="m" />
+        <Avatar name={name} size="m" src={request.mentor?.avatar_url}/>
         <div className={styles.info}>
           <Link to={`/student/mentors/${request.mentor_id}`} className={styles.name}>
             {name}

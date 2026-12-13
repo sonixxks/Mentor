@@ -37,7 +37,7 @@ export function MentorCard({
     <Card className={styles.card}>
       <div className={styles.head}>
         <Link to={profileUrl} className={styles.avatarLink} aria-label={`Профиль: ${name}`}>
-          <Avatar name={name} size="m" />
+          <Avatar name={name} size="m" src={mentor.avatar_url}/>
         </Link>
         <div className={styles.info}>
           <Link to={profileUrl} className={styles.name}>

@@ -179,7 +179,7 @@ export function MentorDashboard() {
               const status = studentStatus(pair)
               return (
                 <Link key={pair.id} to={`/mentor/students/${pair.id}`} className={styles.student}>
-                  <Avatar name={pair.partner.first_name} size="m" />
+                  <Avatar name={pair.partner.first_name} size="m" src={pair.partner.avatar_url} />
                   <span className={styles.name}>{pair.partner.first_name}</span>
                   <span className={clsx(styles.bar, status.warning ? styles.barWarning : '')}>
                     <span style={{ width: `${pair.progress_percent}%` }} />

@@ -56,7 +56,7 @@ export function VerifyDetail({ profile, pending, error, onAction }: VerifyDetail
   return (
     <section className={styles.detail}>
       <div className={styles.detailHead}>
-        <Avatar name={shortName(profile)} size="l" />
+        <Avatar name={shortName(profile)} size="l" src={profile.avatar_url} />
         <div className={styles.detailInfo}>
           <h2 className={styles.detailName}>{fullName(profile)}</h2>
           <span className={styles.secondary}>

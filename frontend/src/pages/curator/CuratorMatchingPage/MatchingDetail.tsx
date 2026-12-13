@@ -63,7 +63,7 @@ export function MatchingDetail({ profile, onDone }: MatchingDetailProps) {
     <section className={styles.detail}>
       <div className={styles.student}>
         <div className={styles.studentHead}>
-          <Avatar name={name} size="l" />
+          <Avatar name={name} size="l" src={profile.avatar_url} />
           <div className={styles.studentInfo}>
             <h2 className={styles.studentName}>{name}</h2>
             <span className={styles.secondary}>{aboutLine(profile) || 'Ученик'}</span>
@@ -140,7 +140,7 @@ export function MatchingDetail({ profile, onDone }: MatchingDetailProps) {
                   className={clsx(styles.candidate, active ? styles.candidateActive : '')}
                   onClick={() => setMentorId(mentor.id)}
                 >
-                  <Avatar name={mentorName} size="m" />
+                  <Avatar name={mentorName} size="m" src={mentor.avatar_url} />
                   <span className={styles.candidateInfo}>
                     <span className={styles.candidateName}>{mentorName}</span>
                     <span className={styles.secondary}>

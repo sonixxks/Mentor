@@ -48,7 +48,7 @@ export function TaskComments({ taskId, workspaceId, readOnly = false }: TaskComm
         const name = `${comment.author.first_name} ${comment.author.last_name}`.trim()
         return (
           <div key={comment.id} className={styles.comment}>
-            <Avatar name={name} size="s" />
+            <Avatar name={name} size="s" src={comment.author.avatar_url}/>
             <div className={styles.commentBody}>
               <span className={styles.commentMeta}>
                 {comment.author.first_name} · {formatDate(comment.created_at)}
